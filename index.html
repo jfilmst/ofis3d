@@ -11,14 +11,14 @@
 html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--ink);overflow:hidden}
 #sahna{position:fixed;inset:0}
 #sahna canvas{display:block;touch-action:none}
-.yorliq{position:absolute;transform:translate(-50%,-100%);transition:opacity .2s;pointer-events:auto;white-space:nowrap;font-size:11px;font-weight:600;
+.yorliq{position:absolute;left:0;top:0;will-change:transform;transition:opacity .2s;pointer-events:auto;white-space:nowrap;font-size:11px;font-weight:600;
   background:rgba(255,255,255,.92);border-radius:10px;padding:3px 7px 3px 5px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;gap:4px}
 .yorliq i{width:7px;height:7px;border-radius:50%;background:#b9bec8;display:inline-block}
 .yorliq.ish i{background:var(--ok);box-shadow:0 0 0 3px rgba(47,179,107,.18)}
 .yorliq.kut i{background:var(--wait)}
 .yorliq.ixcham .pf{display:none}
 .yorliq .pf{font-weight:500;color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.stol-yorliq{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:700;color:#3a4a3f;background:#fff8;
+.stol-yorliq{position:absolute;left:0;top:0;will-change:transform;font-size:10px;font-weight:700;color:#3a4a3f;background:#fff8;
   border-radius:6px;padding:2px 6px;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
 #yorliqlar{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 /* tepa */
@@ -67,6 +67,8 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
 .xabar.men{margin-left:auto;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
 .xabar.u{background:#f1ede6;border-bottom-left-radius:4px}
 .xabar small{display:block;opacity:.6;font-size:10.5px;margin-top:3px}
+button,.qator,.yorliq,.stol-yorliq{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active{transform:scale(.96);opacity:.85}
 #yuklash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-weight:600;z-index:3}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -74,7 +76,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.6</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.7</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -103,7 +105,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "1.6";
+const VERSIYA = "1.7";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -119,11 +121,12 @@ const SINOV = HASH.get("sinov") || "";      // mahalliy sinov
 
 // ---------- 3D ----------
 const el = document.getElementById("sahna");
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const MOBIL0 = /Android|iPhone|iPad/i.test(navigator.userAgent);
+const renderer = new THREE.WebGLRenderer({ antialias: !MOBIL0, powerPreference: "high-performance" });
 const MOBIL = /Android|iPhone|iPad/i.test(navigator.userAgent);
-let DPR = Math.min(devicePixelRatio, MOBIL ? 1.25 : 1.5); renderer.setPixelRatio(DPR);
+let DPR = Math.min(devicePixelRatio, MOBIL ? 1.0 : 1.5); renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = !MOBIL0; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 el.appendChild(renderer.domElement);
@@ -453,7 +456,16 @@ function stolYorliqlari(loy) {
 // ---------- animatsiya ----------
 const soat = new THREE.Clock(); const FPS = { n: 0, t: 0 };
 const v3 = new THREE.Vector3();
-function kadr() {
+let oxirgiKadr = 0, faolGacha = 0;
+const uygot = () => (faolGacha = performance.now() + 1500);
+["pointerdown", "pointermove", "wheel", "touchstart"].forEach((e) => addEventListener(e, uygot, { passive: true }));
+ctl.addEventListener("change", uygot);
+function kadr(vaqt = 0) {
+  requestAnimationFrame(kadr);
+  const yuradi = Object.values(ODAM).some((o) => o.yol.length);
+  const minOraliq = vaqt < faolGacha || yuradi || animAylan ? 0 : 1000 / 24;
+  if (vaqt - oxirgiKadr < minOraliq) return;
+  oxirgiKadr = vaqt;
   const dt = Math.min(soat.getDelta(), 0.05), t = soat.elapsedTime;
   if (animAylan) { ctl.target.lerp(animAylan.tgt, 0.12); camera.position.lerp(animAylan.pos, 0.12); if (++animAylan.n > 40) animAylan = null; }
   ctl.update();
@@ -506,21 +518,20 @@ function kadr() {
       if (!t) break; y = t.y - h - 1;
     }
     joylar.push({ x: o._x, y, w });
-    el.style.left = o._x + "px"; el.style.top = y + "px"; el.style.display = o._k ? "flex" : "none";
+    const tf = `translate3d(${o._x | 0}px,${y | 0}px,0) translate(-50%,-100%)`; if (el._tf !== tf) { el.style.transform = tf; el._tf = tf; } const ds = o._k ? "flex" : "none"; if (el._ds !== ds) { el.style.display = ds; el._ds = ds; }
   });
   for (let i = 1; i <= 6; i++) {
     const d = STOLY[i], p = NUQTA["LOYIHA_" + i]; if (!d || !p) continue;
     v3.copy(p); v3.y = 0.85; v3.project(camera);
-    d.style.left = (v3.x * 0.5 + 0.5) * innerWidth + "px"; d.style.top = (-v3.y * 0.5 + 0.5) * innerHeight + "px";
+    const tf = `translate3d(${((v3.x * 0.5 + 0.5) * innerWidth) | 0}px,${((-v3.y * 0.5 + 0.5) * innerHeight) | 0}px,0) translate(-50%,-50%)`; if (d._tf !== tf) { d.style.transform = tf; d._tf = tf; }
   }
   if (!document.hidden) renderer.render(scene, camera);
   // adaptiv sifat: 2 s davomida sekin bo'lsa, aniqlikni pasaytir
   FPS.n++; FPS.t += dt;
   if (FPS.t > 2) { const f = FPS.n / FPS.t; FPS.n = 0; FPS.t = 0;
-    if (f < 28 && DPR > 0.75) { DPR = Math.max(0.75, DPR - 0.25); renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight); if (DPR <= 1 && renderer.shadowMap.enabled && f < 20) { renderer.shadowMap.enabled = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); } } }
-  requestAnimationFrame(kadr);
+    if (f < 20 && DPR > 0.75 && vaqt < faolGacha) { DPR = Math.max(0.75, DPR - 0.25); renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight); if (DPR <= 1 && renderer.shadowMap.enabled && f < 20) { renderer.shadowMap.enabled = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); } } }
 }
-kadr();
+requestAnimationFrame(kadr);
 
 // ---------- pastki varaq ----------
 let tab = "jamoa"; let CHAT = []; let chatVaqt = 0;
