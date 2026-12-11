@@ -83,7 +83,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.9</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.10</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -117,7 +117,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "1.9";
+const VERSIYA = "1.10";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -265,8 +265,8 @@ function kattaChiz() {
   g.fillStyle = "#26324a"; g.fillRect(36, 96, W - 72, 26); g.fillStyle = "#4ade80"; g.fillRect(36, 96, (W - 72) * Math.min(1, bj / reja), 26);
   g.font = "600 30px -apple-system,Inter,sans-serif"; g.fillStyle = "#ffd27a"; g.fillText(`Rejaga yetish: kuniga ${kuniga} video (${qoldiKun} kun qoldi)`, 36, 168);
   g.fillStyle = "#cfe3ff"; g.font = "500 25px -apple-system,Inter,sans-serif";
-  let y = 215; if (R.reminders) { g.fillText("📋 " + R.reminders.slice(0, 64), 36, y); y += 38; }
-  (R.kechikkanlar || []).slice(0, 3).forEach((x) => { g.fillStyle = "#ff9b9b"; g.fillText(`🔴 ${x.sana} ${x.mavzu}`.slice(0, 60), 36, y); y += 34; });
+  let y = 215; g.fillText("✅ Bugun:", 36, y); y += 36;
+  (R.bugun || []).slice(0, 4).forEach((x) => { g.fillStyle = "#a7f3c0"; g.fillText(("• " + x).slice(0, 60), 36, y); y += 34; });
   g.fillStyle = rn.faol ? "#7cc4ff" : "#7d8799"; g.fillText(rn.faol ? `🎞 Render: ${rn.nom || ""} ${rn.foiz != null ? rn.foiz + "%" : ""}` : "🎞 Render yo'q", 36, Hh - 60);
   g.fillStyle = fi.jami ? "#ff9b9b" : "#7d8799"; g.fillText(`💬 Frame.io: ${fi.jami || 0} ochiq izoh`, 36, Hh - 24);
   KATTA.tex.needsUpdate = true;
@@ -653,9 +653,8 @@ function varaqChiz() {
     yoz(ich, `<div class="karta"><b>📅 ${esc(R.oy || "")} · ${R.bajarildi ?? "?"}/${R.reja ?? 50} video</b><div class="bar"><i style="width:${Math.min(100, (R.bajarildi || 0) / (R.reja || 50) * 100)}%"></i></div>
       <div style="margin-top:8px;font-size:13.5px">Rejaga yetish: <b>kuniga ${kuniga}</b> video · ${qk} kun qoldi${R.oy_ichida != null ? ` · shu oyda ${R.oy_ichida}` : ""}</div>
       <div style="color:var(--mut);font-size:11.5px;margin-top:4px">${esc(R.manba || "")} · ${esc(R.yangilandi || "")}</div></div>
-      <div class="karta"><b>📋 Reminders</b><div style="font-size:13px;margin-top:4px">${esc(R.reminders || "—")}</div></div>
-      <div class="karta"><b>🔴 Kechikkanlar · ${(R.kechikkanlar || []).length}</b>${(R.kechikkanlar || []).map((x) => `<div class="tl"><span>${esc(x.sana)}</span>${esc(x.mavzu)}</div>`).join("") || '<div class="bosh">Yo\'q</div>'}</div>
-      <div class="qatorlar"><button class="tugma ikki" data-cmd="Montaj rejasini yangila va bugungi navbatni ayt">🔄 Rejani yangila</button></div>`);
+      <div class="karta"><b>✅ Bugun qilingan · ${(R.bugun || []).length}</b>${(R.bugun || []).map((x) => `<div class="tl"><span>✓</span>${esc(x)}</div>`).join("") || '<div class="bosh">Hali yo\'q</div>'}</div>
+      <div class="qatorlar"><button class="tugma ikki" data-cmd="Bugun qilingan ishlarni yangila">🔄 Yangilash</button></div>`);
     bogla();
   } else if (tab === "mac") {
     const S = H.salomatlik || {}, ap = S.ilovalar || {}, rn = H.render || {};
@@ -714,8 +713,7 @@ function jasurPanel() {
   const bugunN = (H?.navbat || []).length;
   return `<div class="karta"><div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${XONA_RANG.jasur}">J</div><div style="flex:1"><b>Jasur · Rahbar</b><div style="color:var(--mut);font-size:12.5px">${jim < 300 ? "🟢 Mac'da ishlayapti" : "dam olyapti · " + Math.round(jim / 60) + " daq"}</div></div></div></div>
     <div class="karta"><b>📅 Mening rejam</b><div style="margin-top:6px;font-size:13.5px">Oy: <b>${R.bajarildi ?? "?"}/${R.reja ?? 50}</b> · navbatda ${bugunN} vazifa</div>
-      <div style="font-size:12.5px;color:var(--mut);margin-top:4px">${esc(R.reminders || "")}</div>
-      ${(R.kechikkanlar || []).slice(0, 5).map((x) => `<div class="tl"><span>${esc(x.sana)}</span>${esc(x.mavzu)}</div>`).join("")}</div>
+      ${(R.bugun || []).map((x) => `<div class="tl"><span>✓</span>${esc(x)}</div>`).join("")}</div>
     <div class="karta"><b>📝 Bugungi eslatma</b><textarea class="inp" id="eslatma" rows="3" placeholder="Bugun eng muhim 1 narsa…">${esc(es)}</textarea><div style="color:var(--mut);font-size:11px;margin-top:4px">Faqat shu telefonda saqlanadi</div></div>`;
 }
 const TEZKOR = {
