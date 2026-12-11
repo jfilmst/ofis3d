@@ -74,7 +74,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda…</div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.4</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -103,6 +103,10 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const VERSIYA = "1.4";
+function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
+addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
+addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
 try { tg?.setHeaderColor("#EFE9DF"); tg?.setBackgroundColor("#EFE9DF"); tg?.disableVerticalSwipes?.(); } catch (e) {}
 const INIT = tg?.initData || "";
 const HASH = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1).split("tgWebApp")[0]);
@@ -370,6 +374,7 @@ async function yangila() {
   try {
     H = await (await apiGet("/api/holat")).json(); onlayn = true;
   } catch (e) {
+    if (onlayn || !window._xatoAytildi) { window._xatoAytildi = 1; xatoYubor("API: " + e.message + " api=" + API); }
     onlayn = false;
     if (Date.now() - snapVaqt > 60000 || !H) {
       try { const s = await snapshot(); snapVaqt = Date.now(); if (s) { H = s; if (s.api && s.api !== API) { API = s.api; localStorage.setItem("ofis_api", API); try { H = await (await apiGet("/api/holat")).json(); onlayn = true; } catch (e2) {} } } } catch (e3) {}
