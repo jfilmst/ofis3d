@@ -76,7 +76,7 @@ button:active{transform:scale(.96);opacity:.85}
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.7</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.8</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -105,7 +105,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "1.7";
+const VERSIYA = "1.8";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -537,7 +537,13 @@ requestAnimationFrame(kadr);
 let tab = "jamoa"; let CHAT = []; let chatVaqt = 0;
 const varaq = document.getElementById("varaq");
 document.getElementById("tutqich").onclick = () => varaq.classList.toggle("yigiq");
+function kartaYop() {
+  ochiqKarta = null; AGENT_CHAT = null; document.getElementById("bmatn").placeholder = "Sardorga yozing…";
+  const ich = document.getElementById("ichi"); ich._oxirgi = null; ich._h = null; tg?.BackButton?.hide(); varaqChiz();
+}
+tg?.BackButton?.onClick(() => kartaYop());
 document.querySelectorAll("#tablar button").forEach((b) => (b.onclick = () => {
+  if (ochiqKarta) kartaYop();
   tab = b.dataset.t; document.querySelectorAll("#tablar button").forEach((x) => x.classList.toggle("on", x === b));
   varaq.classList.remove("yigiq"); varaqChiz();
 }));
@@ -550,7 +556,7 @@ function yoz(el, h) { if (el._h === h) return false; el.innerHTML = h; el._h = h
 function varaqChiz() {
   const ich = document.getElementById("ichi");
   if (!H) { yoz(ich, `<div class="bosh">Ma'lumot yo'q</div>`); return; }
-  if (ochiqKarta) { const yangi = ochiqKarta(); if (yangi !== ich._oxirgi) { const st = ich.scrollTop; yoz(ich, yangi); ich._oxirgi = yangi; ich.scrollTop = st; bogla(); } return; }
+  if (ochiqKarta) { const yangi = `<button class="tugma ikki" data-yop style="margin:2px 0 4px;padding:8px 12px">← Orqaga</button>` + ochiqKarta(); if (yangi !== ich._oxirgi) { const st = ich.scrollTop; yoz(ich, yangi); ich._oxirgi = yangi; ich.scrollTop = st; bogla(); } return; }
   ich._oxirgi = null;
   if (tab === "chat") {
     const SC = CHAT.filter((x) => (x.agent || "sardor") === "sardor");
@@ -582,10 +588,10 @@ function varaqChiz() {
     yoz(ich, n.length ? [...n].reverse().map((x) => `<div class="karta"><b style="font-size:13.5px">${esc(x.vazifa)}</b><div style="color:var(--mut);font-size:12.5px;margin-top:4px">${esc(x.holat)}</div><div style="font-size:12px;margin-top:4px">➡️ ${esc(x.keyingi)}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">${esc(x.vaqt)}</div></div>`).join("") : `<div class="bosh">Navbat bo'sh</div>`);
   }
 }
-function kartaOch(fn) { ochiqKarta = fn; varaq.classList.remove("yigiq"); document.getElementById("ichi")._oxirgi = null; varaqChiz(); document.getElementById("ichi").scrollTop = 0; }
+function kartaOch(fn) { ochiqKarta = fn; tg?.BackButton?.show(); varaq.classList.remove("yigiq"); document.getElementById("ichi")._oxirgi = null; varaqChiz(); document.getElementById("ichi").scrollTop = 0; }
 function bogla() {
   const ich = document.getElementById("ichi");
-  ich.querySelectorAll("[data-yop]").forEach((b) => b.onclick = () => { ochiqKarta = null; AGENT_CHAT = null; document.getElementById("bmatn").placeholder = "Sardorga yozing…"; varaqChiz(); });
+  ich.querySelectorAll("[data-yop]").forEach((b) => b.onclick = () => kartaYop());
   ich.querySelectorAll("[data-cmd]").forEach((b) => (b.onclick = () => buyruqYubor(b.dataset.cmd)));
   ich.querySelectorAll("[data-yoz]").forEach((b) => (b.onclick = () => { const t = document.getElementById("bmatn"); t.value = b.dataset.yoz; t.focus(); }));
 }
