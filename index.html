@@ -141,7 +141,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.3</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.5</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -196,7 +196,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "3.3";
+const VERSIYA = "3.5";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -821,6 +821,7 @@ function bogla() {
   const ez = document.getElementById("eslatma"); if (ez) ez.oninput = () => localStorage.setItem("ofis_eslatma_" + new Date().toDateString(), ez.value);
 }
 let TOKEN = null, LOY_T = null;
+setInterval(() => { if (TOKEN && onlayn) apiGet("/api/token").then((r) => r.json()).then((d) => (TOKEN = d.t)).catch(() => {}); }, 3600000);
 function yangiLoyiha() {
   AGENT_CHAT = null;
   kartaOch(() => `<div class="karta"><b>＋ Yangi loyiha</b><div style="color:var(--mut);font-size:12px">Sardor papka ochadi va briefni boshlaydi</div>
@@ -940,12 +941,14 @@ async function oqimBoshla() {
   if (!TOKEN) { try { TOKEN = (await (await apiGet("/api/token")).json()).t; } catch (e) { return; } }
   const W = im.clientWidth, H = im.clientHeight, dpr = Math.min(devicePixelRatio, 2.5);
   const fr = [o.scrollLeft / W, o.scrollTop / H, Math.min(1, o.clientWidth / W), Math.min(1, o.clientHeight / H)].map((v) => Math.max(0, +v.toFixed(4)));
-  const en = Math.min(1600, Math.round(o.clientWidth * dpr));
+  const en = Math.min(1280, Math.round(o.clientWidth * Math.min(dpr, 2)));
   const key = fr.join(",") + "|" + en;
   ks.style.cssText = `display:block;left:${fr[0] * W}px;top:${fr[1] * H}px;width:${fr[2] * W}px;height:${fr[3] * H}px`;
   if (key === mOqimKey) return; mOqimKey = key;
-  ks.src = `${API}/api/oqim?t=${TOKEN}&en=${en}&fps=10&r=${fr.join(",")}`;
-  document.getElementById("mHol").textContent = "● jonli oqim";
+  const hol = document.getElementById("mHol"); hol.textContent = "ulanmoqda…"; hol.style.color = "#aaa";
+  ks.onload = () => { hol.textContent = "● jonli"; hol.style.color = "#4ade80"; };
+  ks.onerror = () => { hol.textContent = "oqim uzildi — qayta ulanmoqda"; hol.style.color = "#f0b35a"; mOqimKey = ""; TOKEN = null; setTimeout(oqimBoshla, 2000); };
+  ks.src = `${API}/api/oqim?t=${TOKEN}&en=${en}&fps=15&r=${fr.join(",")}`;
 }
 function masofOch() {
   if (!onlayn) return toast("Mac o'chiq");
