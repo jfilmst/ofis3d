@@ -141,7 +141,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.5</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.6</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -169,7 +169,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <div id="toast"></div>
 <div id="masof" style="display:none">
   <div id="mTepa"><button id="mYop">✕</button><b>🖱 Mac ekrani</b><span id="mHol"></span><button id="mTug">Tugmalar</button><button id="mZum">1×</button></div>
-  <div id="mOyna"><img id="mImg" draggable="false"><img id="mKes" draggable="false"><div id="mNuq"></div></div>
+  <div id="mOyna"><img id="mImg" draggable="false"><canvas id="mKes"></canvas><div id="mNuq"></div></div>
   <div id="mPanel">
   <div id="mPast"><button data-k="esc" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Esc</span></button><button data-k="enter" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="m9 11-4 4 4 4"/></svg><span>Enter</span></button><button data-k="tab" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M14 8l4 4-4 4M21 6v12"/></svg><span>Tab</span></button><button data-k="cmd+s" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Saqlash</span></button><button data-k="cmd+z" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Ortga</span></button><button data-k="cmd+w" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 10 6 6M15 10l-6 6"/></svg><span>Yopish</span></button><button data-s="-5" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span>Yuqori</span></button><button data-s="5" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg><span>Past</span></button><button id="mOng" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6z"/><path d="M12 3v7h6"/></svg><span>O'ng tugma</span></button><button id="mKlav" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Yozish</span></button></div>
   <div id="mPast2"><button data-k="ctrl+chap" class="mb k"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Oldingi stol</span></button><button data-k="ctrl+ong" class="mb k"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>Keyingi stol</span></button><button data-k="ctrl+tepa" class="mb k"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Hamma oyna</span></button><button data-k="cmd+tab" class="mb k"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg><span>Almashtir</span></button></div><div id="mIlovalar"><button data-i="ae" class="ap" style="background:linear-gradient(135deg,#2b0a57,#9b6bff)"><b>Ae</b><span>After Eff.</span></button><button data-i="pr" class="ap" style="background:linear-gradient(135deg,#1a0b4a,#7b8cff)"><b>Pr</b><span>Premiere</span></button><button data-i="finder" class="ap" style="background:linear-gradient(135deg,#1e88e5,#64b5f6)"><b>📁</b><span>Finder</span></button><button data-i="chrome" class="ap" style="background:linear-gradient(135deg,#1b5e20,#43a047)"><b>🌐</b><span>Chrome</span></button><button data-i="tg" class="ap" style="background:linear-gradient(135deg,#0277bd,#29b6f6)"><b>✈️</b><span>Telegram</span></button><button data-i="blender" class="ap" style="background:linear-gradient(135deg,#bf360c,#ff8a3d)"><b>🧊</b><span>Blender</span></button><button data-i="terminal" class="ap" style="background:linear-gradient(135deg,#111,#3a3a3a)"><b>>_</b><span>Terminal</span></button></div>
@@ -196,7 +196,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "3.5";
+const VERSIYA = "3.6";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -922,7 +922,7 @@ setInterval(async () => {
 }, 60000);
 // ---------- masofaviy boshqaruv ----------
 let MASOF = false, mUrl = null, mOng = false, mZum = 1, mBand = false;
-let mOqimKey = "";
+let mOqimKey = "", mOqimAC = null;
 // asos: butun ekranning yengil surati (joylashuv uchun, har 5 s)
 async function mKadr() {
   if (!MASOF || mBand) return; mBand = true;
@@ -946,15 +946,35 @@ async function oqimBoshla() {
   ks.style.cssText = `display:block;left:${fr[0] * W}px;top:${fr[1] * H}px;width:${fr[2] * W}px;height:${fr[3] * H}px`;
   if (key === mOqimKey) return; mOqimKey = key;
   const hol = document.getElementById("mHol"); hol.textContent = "ulanmoqda…"; hol.style.color = "#aaa";
-  ks.onload = () => { hol.textContent = "● jonli"; hol.style.color = "#4ade80"; };
-  ks.onerror = () => { hol.textContent = "oqim uzildi — qayta ulanmoqda"; hol.style.color = "#f0b35a"; mOqimKey = ""; TOKEN = null; setTimeout(oqimBoshla, 2000); };
-  ks.src = `${API}/api/oqim?t=${TOKEN}&en=${en}&fps=15&r=${fr.join(",")}`;
+  mOqimAC?.abort(); const ac = mOqimAC = new AbortController();
+  try {
+    const r = await fetch(`${API}/api/oqim?raw=1&t=${TOKEN}&en=${en}&fps=15&r=${fr.join(",")}`, { signal: ac.signal, cache: "no-store" });
+    const rd = r.body.getReader(); let buf = new Uint8Array(0), oxirgi = null, chiz = false, n = 0, t0 = performance.now();
+    const ctx = ks.getContext("2d");
+    const chizish = async () => {   // faqat eng so'nggi kadr chiziladi — kechikish yig'ilmaydi
+      if (chiz || !oxirgi) return; chiz = true; const f = oxirgi; oxirgi = null;
+      try { const bm = await createImageBitmap(new Blob([f], { type: "image/jpeg" })); if (ks.width !== bm.width) { ks.width = bm.width; ks.height = bm.height; } ctx.drawImage(bm, 0, 0); bm.close?.(); n++;
+        if (n % 15 === 0) { hol.textContent = `● jonli · ${(n / ((performance.now() - t0) / 1000)).toFixed(0)} kadr/s`; hol.style.color = "#4ade80"; } } catch (e) {}
+      chiz = false; if (oxirgi) chizish();
+    };
+    hol.textContent = "● jonli"; hol.style.color = "#4ade80";
+    while (true) {
+      const { value, done } = await rd.read(); if (done) break;
+      const yangi = new Uint8Array(buf.length + value.length); yangi.set(buf); yangi.set(value, buf.length); buf = yangi;
+      while (buf.length >= 4) { const L = (buf[0] << 24 | buf[1] << 16 | buf[2] << 8 | buf[3]) >>> 0; if (buf.length < 4 + L) break; oxirgi = buf.slice(4, 4 + L); buf = buf.slice(4 + L); }
+      chizish();
+    }
+    throw new Error("tugadi");
+  } catch (e) {
+    if (ac.signal.aborted || !MASOF) return;
+    hol.textContent = "oqim uzildi — qayta ulanmoqda"; hol.style.color = "#f0b35a"; mOqimKey = ""; TOKEN = null; setTimeout(oqimBoshla, 2000);
+  }
 }
 function masofOch() {
   if (!onlayn) return toast("Mac o'chiq");
   MASOF = true; document.getElementById("masof").style.display = "grid"; mKadr(); if (innerWidth < 820 && mZum === 1) setTimeout(() => { zumQoy(2, 0, 0); oqimBoshla(); }, 400);
 }
-document.getElementById("mYop").onclick = () => { MASOF = false; mOqimKey = ""; const ks = document.getElementById("mKes"); ks.removeAttribute("src"); ks.style.display = "none"; clearTimeout(window._mk); document.getElementById("masof").style.display = "none"; };
+document.getElementById("mYop").onclick = () => { MASOF = false; mOqimKey = ""; mOqimAC?.abort(); const ks = document.getElementById("mKes"); ks.style.display = "none"; clearTimeout(window._mk); document.getElementById("masof").style.display = "none"; };
 function zumQoy(z, cx, cy) {
   const o = document.getElementById("mOyna"), im = document.getElementById("mImg");
   z = Math.max(1, Math.min(4, z)); const r = o.getBoundingClientRect();
