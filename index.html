@@ -74,7 +74,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.4</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.5</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -103,11 +103,13 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "1.4";
+const VERSIYA = "1.5";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
-try { tg?.setHeaderColor("#EFE9DF"); tg?.setBackgroundColor("#EFE9DF"); tg?.disableVerticalSwipes?.(); } catch (e) {}
+try { tg?.setHeaderColor("#EFE9DF"); tg?.setBackgroundColor("#EFE9DF"); tg?.disableVerticalSwipes?.(); if (tg) tg.isVerticalSwipesEnabled = false; } catch (e) {}
+// Telegram'ning pastga surib yopish imo-ishorasi 3D aylantirishni buzmasin
+document.addEventListener("touchmove", (e) => { if (!e.target.closest("#ichi, textarea")) e.preventDefault(); }, { passive: false });
 const INIT = tg?.initData || "";
 const HASH = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1).split("tgWebApp")[0]);
 const KALIT = HASH.get("k") || "";          // snapshot kaliti (faqat bot tugmasida)
@@ -118,7 +120,8 @@ const SINOV = HASH.get("sinov") || "";      // mahalliy sinov
 // ---------- 3D ----------
 const el = document.getElementById("sahna");
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const MOBIL = /Android|iPhone|iPad/i.test(navigator.userAgent);
+let DPR = Math.min(devicePixelRatio, MOBIL ? 1.25 : 1.5); renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -167,7 +170,7 @@ const pm = new THREE.PMREMGenerator(renderer);
 scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
 const hemi = new THREE.HemisphereLight("#fff8ee", "#cbb79a", 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight("#ffe9cf", 2.6);
-sun.position.set(12, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.autoUpdate = false; sun.shadow.radius = 4;
+sun.position.set(12, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(MOBIL ? 1024 : 1536, MOBIL ? 1024 : 1536); sun.shadow.autoUpdate = false; sun.shadow.radius = 4;
 Object.assign(sun.shadow.camera, { left: -18, right: 20, top: 16, bottom: -16, near: 1, far: 70 });
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
 scene.add(sun);
@@ -192,7 +195,7 @@ function kunTun(majbur) {
   if (NURLI.deraza_jasur) NURLI.deraza_jasur.emissiveIntensity = r === "tun" ? 0.25 : P.win;
   ["ekran", "ekran_jasur"].forEach((k) => NURLI[k] && (NURLI[k].emissiveIntensity = P.scr));
   ["iliq_chiroq", "sar_lamp"].forEach((k) => NURLI[k] && (NURLI[k].emissiveIntensity = r === "kun" ? 1.5 : 7));
-  CHIROQLAR.forEach((l) => (l.intensity = P.lamp));
+  CHIROQLAR.forEach((l) => (l.intensity = P.lamp)); if (r === "tun") { hemi.intensity = 0.55; hemi.color.set("#ffd9a8"); }
   document.getElementById("ktBtn").textContent = r === "tun" ? "🌙" : r === "kech" ? "🌇" : r === "tong" ? "🌅" : "☀️";
   document.documentElement.style.setProperty("--bg", P.bg);
   try { tg?.setHeaderColor(P.bg); tg?.setBackgroundColor(P.bg); } catch (e) {}
@@ -278,7 +281,7 @@ new GLTFLoader().load("ofis.glb", (g) => {
   // tungi chiroqlar (soyasiz, arzon): Jasur stoli + 4 ta shift chirog'i
   const qoy = (p, rang, d) => { const l = new THREE.PointLight(rang, 0, d, 1.6); l.position.copy(p); scene.add(l); CHIROQLAR.push(l); };
   if (NUQTA.CHIROQ_jasur) qoy(NUQTA.CHIROQ_jasur, "#ffb860", 5);
-  [[-5, 2.4, -4.5], [3, 2.4, -4.5], [-2, 2.4, 1], [4, 2.4, 2], [12.6, 2.4, -4.6]].forEach((p) => qoy(new THREE.Vector3(...p), "#ffd9a0", 9));
+
   kunTun(true);
   document.getElementById("yuklash").remove();
   odamlarniYarat();
@@ -448,7 +451,7 @@ function stolYorliqlari(loy) {
 }
 
 // ---------- animatsiya ----------
-const soat = new THREE.Clock();
+const soat = new THREE.Clock(); const FPS = { n: 0, t: 0 };
 const v3 = new THREE.Vector3();
 function kadr() {
   const dt = Math.min(soat.getDelta(), 0.05), t = soat.elapsedTime;
@@ -510,7 +513,11 @@ function kadr() {
     v3.copy(p); v3.y = 0.85; v3.project(camera);
     d.style.left = (v3.x * 0.5 + 0.5) * innerWidth + "px"; d.style.top = (-v3.y * 0.5 + 0.5) * innerHeight + "px";
   }
-  renderer.render(scene, camera);
+  if (!document.hidden) renderer.render(scene, camera);
+  // adaptiv sifat: 2 s davomida sekin bo'lsa, aniqlikni pasaytir
+  FPS.n++; FPS.t += dt;
+  if (FPS.t > 2) { const f = FPS.n / FPS.t; FPS.n = 0; FPS.t = 0;
+    if (f < 28 && DPR > 0.75) { DPR = Math.max(0.75, DPR - 0.25); renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight); if (DPR <= 1 && renderer.shadowMap.enabled && f < 20) { renderer.shadowMap.enabled = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); } } }
   requestAnimationFrame(kadr);
 }
 kadr();
@@ -528,30 +535,31 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const tagH = (h) => `<span class="tag ${h === "ishlayapti" ? "ish" : h === "kutyapti" ? "kut" : ""}">${h === "ishlayapti" ? "ishlayapti" : h === "kutyapti" ? "kutyapti" : "bo'sh"}</span>`;
 
 let ochiqKarta = null;
+function yoz(el, h) { if (el._h === h) return false; el.innerHTML = h; el._h = h; return true; }
 function varaqChiz() {
   const ich = document.getElementById("ichi");
-  if (!H) { ich.innerHTML = `<div class="bosh">Ma'lumot yo'q</div>`; return; }
-  if (ochiqKarta) { const yangi = ochiqKarta(); if (yangi !== ich._oxirgi) { const st = ich.scrollTop; ich.innerHTML = yangi; ich._oxirgi = yangi; ich.scrollTop = st; bogla(); } return; }
+  if (!H) { yoz(ich, `<div class="bosh">Ma'lumot yo'q</div>`); return; }
+  if (ochiqKarta) { const yangi = ochiqKarta(); if (yangi !== ich._oxirgi) { const st = ich.scrollTop; yoz(ich, yangi); ich._oxirgi = yangi; ich.scrollTop = st; bogla(); } return; }
   ich._oxirgi = null;
   if (tab === "chat") {
-    ich.innerHTML = CHAT.length ? CHAT.map((x) => `<div class="xabar ${x.kim === "ilova" ? "men" : "u"}">${esc(x.matn)}<small>${x.kim === "ilova" ? "siz" : "Sardor"} · ${new Date(x.t * 1000).toLocaleTimeString("uz", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") : `<div class="bosh">Buyruq yozing — javob shu yerda chiqadi</div>`;
+    yoz(ich, CHAT.length ? CHAT.map((x) => `<div class="xabar ${x.kim === "ilova" ? "men" : "u"}">${esc(x.matn)}<small>${x.kim === "ilova" ? "siz" : "Sardor"} · ${new Date(x.t * 1000).toLocaleTimeString("uz", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") : `<div class="bosh">Buyruq yozing — javob shu yerda chiqadi</div>`);
     ich.scrollTop = ich.scrollHeight; return;
   }
   if (tab === "jamoa") {
     const tart = [...H.agentlar].sort((a, b) => (b.holat === "ishlayapti") - (a.holat === "ishlayapti") || b.oxirgi - a.oxirgi);
-    ich.innerHTML = tart.map((a) => `<div class="qator" data-a="${a.id}"><div class="av" style="background:${XONA_RANG[a.id]}">${XODIM[a.id][0]}</div>
-      <div class="t"><b>${XODIM[a.id]} · ${ROL[a.id]}</b><span>${esc(a.holat === "bo'sh" ? (a.loyiha ? "oxirgi: " + qisqaLoy(a.loyiha) + " · " + vaqtOldin(a.oxirgi) : "bo'sh") : (a.matn || "") + (a.loyiha ? " · " + qisqaLoy(a.loyiha) : ""))}</span></div>${tagH(a.holat)}</div>`).join("");
+    yoz(ich, tart.map((a) => `<div class="qator" data-a="${a.id}"><div class="av" style="background:${XONA_RANG[a.id]}">${XODIM[a.id][0]}</div>
+      <div class="t"><b>${XODIM[a.id]} · ${ROL[a.id]}</b><span>${esc(a.holat === "bo'sh" ? (a.loyiha ? "oxirgi: " + qisqaLoy(a.loyiha) + " · " + vaqtOldin(a.oxirgi) : "bo'sh") : (a.matn || "") + (a.loyiha ? " · " + qisqaLoy(a.loyiha) : ""))}</span></div>${tagH(a.holat)}</div>`).join(""));
     ich.querySelectorAll("[data-a]").forEach((q) => (q.onclick = () => agentKarta(q.dataset.a)));
   } else if (tab === "loyiha") {
     const l = H.loyihalar || [];
-    ich.innerHTML = l.length ? l.map((x) => `<div class="qator" data-l="${esc(x.nom)}"><div class="av" style="background:${x.faol ? "#2fb36b" : "#9aa0a8"}">📁</div><div class="t"><b>${esc(qisqaLoy(x.nom))}</b><span>${H.agentlar.filter((a) => a.loyiha === x.nom && a.holat === "ishlayapti").map((a) => XODIM[a.id]).join(", ") || "hozir hech kim"} · ${vaqtOldin(x.oxirgi)}</span></div></div>`).join("") : `<div class="bosh">Faol loyiha yo'q</div>`;
+    yoz(ich, l.length ? l.map((x) => `<div class="qator" data-l="${esc(x.nom)}"><div class="av" style="background:${x.faol ? "#2fb36b" : "#9aa0a8"}">📁</div><div class="t"><b>${esc(qisqaLoy(x.nom))}</b><span>${H.agentlar.filter((a) => a.loyiha === x.nom && a.holat === "ishlayapti").map((a) => XODIM[a.id]).join(", ") || "hozir hech kim"} · ${vaqtOldin(x.oxirgi)}</span></div></div>`).join("") : `<div class="bosh">Faol loyiha yo'q</div>`);
     ich.querySelectorAll("[data-l]").forEach((q) => (q.onclick = () => loyihaKarta(q.dataset.l)));
   } else if (tab === "tosiq") {
     const t = H.tosiqlar || [];
-    ich.innerHTML = t.length ? t.map((x) => `<div class="karta qizil"><b>⚠️ ${esc(x.jarayon)}</b><div style="color:#7a3a33;font-size:13px;margin-top:4px">${esc(x.sarlavha)} ${esc(x.matn)}</div>
+    yoz(ich, t.length ? t.map((x) => `<div class="karta qizil"><b>⚠️ ${esc(x.jarayon)}</b><div style="color:#7a3a33;font-size:13px;margin-top:4px">${esc(x.sarlavha)} ${esc(x.matn)}</div>
       ${onlayn ? `<img src="${API}/api/tosiq_rasm?id=${x.id}${SINOV ? "&sinov=" + SINOV : ""}" onerror="this.remove()">` : ""}
       <div class="qatorlar">${(x.tugmalar || []).filter(Boolean).map((b) => `<button class="tugma ${/^(ok|yes|continue|ha)$/i.test(b) ? "qizil" : "ikki"}" data-t="${x.id}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div></div>`).join("")
-      : `<div class="bosh">✅ To'siq yo'q. AE/Premiere'da "OK" kutayotgan oyna chiqsa, shu yerda ko'rinadi.</div>`;
+      : `<div class="bosh">✅ To'siq yo'q. AE/Premiere'da "OK" kutayotgan oyna chiqsa, shu yerda ko'rinadi.</div>`);
     ich.querySelectorAll("[data-b]").forEach((b) => (b.onclick = async () => {
       if (!onlayn) return toast("Mac o'chiq");
       tg?.HapticFeedback?.impactOccurred("medium");
@@ -559,7 +567,7 @@ function varaqChiz() {
     }));
   } else if (tab === "navbat") {
     const n = H.navbat || [];
-    ich.innerHTML = n.length ? [...n].reverse().map((x) => `<div class="karta"><b style="font-size:13.5px">${esc(x.vazifa)}</b><div style="color:var(--mut);font-size:12.5px;margin-top:4px">${esc(x.holat)}</div><div style="font-size:12px;margin-top:4px">➡️ ${esc(x.keyingi)}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">${esc(x.vaqt)}</div></div>`).join("") : `<div class="bosh">Navbat bo'sh</div>`;
+    yoz(ich, n.length ? [...n].reverse().map((x) => `<div class="karta"><b style="font-size:13.5px">${esc(x.vazifa)}</b><div style="color:var(--mut);font-size:12.5px;margin-top:4px">${esc(x.holat)}</div><div style="font-size:12px;margin-top:4px">➡️ ${esc(x.keyingi)}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">${esc(x.vaqt)}</div></div>`).join("") : `<div class="bosh">Navbat bo'sh</div>`);
   }
 }
 function kartaOch(fn) { ochiqKarta = fn; varaq.classList.remove("yigiq"); document.getElementById("ichi")._oxirgi = null; varaqChiz(); document.getElementById("ichi").scrollTop = 0; }
