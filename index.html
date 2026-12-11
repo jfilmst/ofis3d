@@ -107,7 +107,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 #mTepa button,#mPast button,#mYozQ button{border:0;border-radius:10px;background:#2a2d34;color:#fff;font:600 14px inherit;padding:9px 12px}
 #mOyna{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 #mImg{display:block;width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#mImg{image-rendering:-webkit-optimize-contrast;max-width:none}
+#mImg{image-rendering:-webkit-optimize-contrast;max-width:none}#mKes{position:absolute;display:none;pointer-events:none}
 #mNuq{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #4ade80;pointer-events:none;opacity:0;transition:opacity .4s}
 #mPast{display:flex;gap:6px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:#111;overflow-x:auto}
 #mPast button{flex:none}#mPast button.on{background:#e5484d}
@@ -119,7 +119,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.8</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.9</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -147,7 +147,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <div id="toast"></div>
 <div id="masof" style="display:none">
   <div id="mTepa"><button id="mYop">✕</button><b>🖱 Mac ekrani</b><span id="mHol"></span><button id="mZum">1×</button></div>
-  <div id="mOyna"><img id="mImg" draggable="false"><div id="mNuq"></div></div>
+  <div id="mOyna"><img id="mImg" draggable="false"><img id="mKes" draggable="false"><div id="mNuq"></div></div>
   <div id="mPast">
     <button data-k="esc">Esc</button><button data-k="enter">⏎</button><button data-k="tab">Tab</button>
     <button data-k="cmd+s">⌘S</button><button data-k="cmd+z">⌘Z</button><button data-k="cmd+w">⌘W</button>
@@ -175,7 +175,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "2.8";
+const VERSIYA = "2.9";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -900,16 +900,33 @@ setInterval(async () => {
 }, 60000);
 // ---------- masofaviy boshqaruv ----------
 let MASOF = false, mUrl = null, mOng = false, mZum = 1, mBand = false;
+let mSon = 0, mKesUrl = null;
 async function mKadr() {
   if (!MASOF || mBand) return; mBand = true;
+  const o = document.getElementById("mOyna"), im = document.getElementById("mImg"), ks = document.getElementById("mKes");
+  const dpr = Math.min(devicePixelRatio, 2.5);
   try {
-    const t0 = Date.now(); const en = Math.min(3200, Math.round(document.getElementById("mOyna").clientWidth * mZum * Math.min(devicePixelRatio, 3)));
-    const r = await apiGet("/api/ekran?en=" + Math.max(1400, en) + "&s=" + (mZum > 1 ? 85 : 78));
-    const b = await r.blob(); const u = URL.createObjectURL(b); const im = document.getElementById("mImg");
-    im.src = u; if (mUrl) URL.revokeObjectURL(mUrl); mUrl = u;
+    const t0 = Date.now();
+    if (mZum <= 1.05 || !im.naturalWidth || mSon % 5 === 0) {
+      // butun ekran: kattalashtirilmagan bo'lsa telefon kengligida, aks holda yengil fon
+      const en = mZum <= 1.05 ? Math.round(o.clientWidth * dpr) : 900;
+      const b = await (await apiGet(`/api/ekran?en=${Math.max(700, en)}&s=${mZum <= 1.05 ? 72 : 50}`)).blob();
+      const u = URL.createObjectURL(b); im.src = u; if (mUrl) URL.revokeObjectURL(mUrl); mUrl = u;
+      if (mZum <= 1.05) ks.style.display = "none";
+    }
+    if (mZum > 1.05 && im.clientWidth) {
+      // faqat ko'rinayotgan qism — tiniq va kichik
+      const W = im.clientWidth, H = im.clientHeight;
+      const fr = [o.scrollLeft / W, o.scrollTop / H, Math.min(1, o.clientWidth / W), Math.min(1, o.clientHeight / H)].map((v) => Math.max(0, v));
+      const b = await (await apiGet(`/api/ekran?r=${fr.map((v) => v.toFixed(4)).join(",")}&en=${Math.round(o.clientWidth * dpr)}&s=72`)).blob();
+      const u = URL.createObjectURL(b); ks.onload = () => { const W2 = im.clientWidth, H2 = im.clientHeight;
+        ks.style.cssText = `display:block;left:${fr[0] * W2}px;top:${fr[1] * H2}px;width:${fr[2] * W2}px;height:${fr[3] * H2}px`; };
+      ks.src = u; if (mKesUrl) URL.revokeObjectURL(mKesUrl); mKesUrl = u;
+    }
+    mSon++;
     document.getElementById("mHol").textContent = "jonli · " + (Date.now() - t0) + " ms";
   } catch (e) { document.getElementById("mHol").textContent = String(e.message) === "500" ? "⚠️ Mac'da ekran ruxsati kerak" : "ulanish yo'q"; }
-  mBand = false; if (MASOF) setTimeout(mKadr, 700);
+  mBand = false; if (MASOF) setTimeout(mKadr, 350);
 }
 function masofOch() {
   if (!onlayn) return toast("Mac o'chiq");
@@ -932,6 +949,7 @@ const oyna = document.getElementById("mOyna");
 oyna.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { const [a, b] = e.touches; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: mZum }; } }, { passive: true });
 oyna.addEventListener("touchmove", (e) => { if (pinch && e.touches.length === 2) { e.preventDefault(); const [a, b] = e.touches; const r = oyna.getBoundingClientRect();
   zumQoy(pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); } }, { passive: false });
+let mSurT; oyna.addEventListener("scroll", () => { clearTimeout(mSurT); mSurT = setTimeout(mKadr, 120); }, { passive: true });
 oyna.addEventListener("touchend", () => { if (pinch) { pinch = null; mOxirgi = 0; setTimeout(mKadr, 50); } }, { passive: true });
 document.getElementById("mOng").onclick = (e) => { mOng = !mOng; e.target.classList.toggle("on", mOng); };
 const mYubor = async (yol, d) => { tg?.HapticFeedback?.impactOccurred("light"); const r = await apiPost(yol, d); if (!r.ok) toast("⚠️ " + (r.xato || "bajarilmadi").slice(0, 80)); setTimeout(mKadr, 250); };
