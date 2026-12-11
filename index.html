@@ -101,7 +101,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.2</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.3</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -127,6 +127,13 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
   <div id="buyruq"><button id="mik" title="Ovozli buyruq">🎤</button><textarea id="bmatn" placeholder="Sardorga yozing…"></textarea><button id="byubor">➤</button></div>
 </div>
 <div id="toast"></div>
+<div id="ulash" style="display:none;position:fixed;inset:0;z-index:20;background:#1d2129;color:#fff;padding:calc(env(safe-area-inset-top) + 40px) 24px 24px;font-size:15px">
+  <img src="ikon.png" style="width:84px;border-radius:20px"><h2 style="margin:16px 0 8px">Ofisga ulash</h2>
+  <div style="opacity:.75;line-height:1.45">Telegram'dagi «🔐 Ofis — alohida ilova havolasi» xabaridagi havolani nusxalab, shu yerga qo'ying. Bir marta kerak, keyin eslab qoladi.</div>
+  <textarea id="ulashM" rows="4" style="width:100%;margin-top:16px;border-radius:14px;border:0;padding:12px;font:14px ui-monospace,monospace" placeholder="https://jfilmst.github.io/ofis3d/?g=…"></textarea>
+  <button id="ulashB" style="width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font:700 16px inherit;background:#3d7bff;color:#fff">Ulash</button>
+  <div id="ulashX" style="color:#ff9b9b;margin-top:10px"></div>
+</div>
 
 <script type="module">
 import * as THREE from "three";
@@ -136,7 +143,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "2.2";
+const VERSIYA = "2.3";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -150,6 +157,17 @@ const HASH = new URLSearchParams(location.search.slice(1) + "&" + location.hash.
 const KALIT = HASH.get("k") || localStorage.getItem("ofis_k") || "";   // snapshot kaliti
 const GIST = HASH.get("g") || localStorage.getItem("ofis_g") || "";    // gist id
 const ILOVA_K = localStorage.getItem("ofis_ilova") || "";
+// alohida ilova (iPhone ekrandagi ikon) — havoladagi kalitlar yo'qolgan bo'lsa, bir marta joylatamiz
+if (!INIT && !ILOVA_K && !KALIT && !HASH.get("sinov") && !HASH.get("api")) {
+  document.getElementById("ulash").style.display = "block";
+  document.getElementById("ulashB").onclick = () => {
+    try {
+      const u = new URL(document.getElementById("ulashM").value.trim()); const q = u.searchParams;
+      if (!q.get("g") || !q.get("k") || !q.get("ilova")) throw 0;
+      ["g", "k", "ilova"].forEach((x) => localStorage.setItem("ofis_" + x, q.get(x))); location.reload();
+    } catch (e) { document.getElementById("ulashX").textContent = "Havola to'liq emas — xabardagi butun havolani nusxalang."; }
+  };
+}
 let API = HASH.get("api") || (location.protocol === "https:" && location.hostname.endsWith("trycloudflare.com") ? location.origin : "") || localStorage.getItem("ofis_api") || "";
 const SINOV = HASH.get("sinov") || "";      // mahalliy sinov
 
