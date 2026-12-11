@@ -28,16 +28,29 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
 .chip.off .d{background:#b0b4bd}
 #tosiqChip{background:var(--red);color:#fff;display:none;cursor:pointer;animation:puls 1.4s infinite}
 @keyframes puls{50%{transform:scale(1.05)}}
-/* pastki varaq */
-#varaq{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.12);
-  transition:transform .35s cubic-bezier(.2,.8,.2,1);max-height:78vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-#varaq.yigiq{transform:translateY(calc(100% - 132px))}
-#tutqich{padding:8px 0 2px;display:flex;justify-content:center;cursor:pointer}
-#tutqich b{width:38px;height:5px;border-radius:3px;background:#dcd6cc}
-#tablar{display:flex;gap:5px;padding:6px 10px 8px;overflow-x:auto;scrollbar-width:none}#tablar::-webkit-scrollbar{display:none}
-#tablar button{flex:1 0 auto;min-width:64px;padding-left:10px!important;padding-right:10px!important;white-space:nowrap;border:0;background:#f3efe8;border-radius:12px;padding:8px 0;font:600 12.5px inherit;color:var(--mut)}
-#tablar button.on{background:var(--ink);color:#fff}
-#ichi{overflow-y:auto;padding:0 14px 12px;-webkit-overflow-scrolling:touch}
+/* navigatsiya + panel */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;gap:2px;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:rgba(255,255,255,.96);backdrop-filter:blur(14px);box-shadow:0 -4px 20px rgba(0,0,0,.08);overflow-x:auto;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+#nav button{flex:1 0 58px;border:0;background:none;border-radius:12px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font:600 10.5px inherit;cursor:pointer}
+#nav button i{font-style:normal;font-size:19px;line-height:1.1}
+#nav button.on{background:#1d2129;color:#fff}
+#varaq{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:6;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.14);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s;height:68vh;display:flex;flex-direction:column}
+#varaq.yigiq{transform:translateY(110%);opacity:0;pointer-events:none}
+#phead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+#phead b{font-size:17px}
+#pyop{border:0;background:#f0ede7;width:32px;height:32px;border-radius:10px;font-size:15px;cursor:pointer}
+@media (min-width:820px){
+  #nav{top:0;bottom:0;right:auto;width:84px;flex-direction:column;justify-content:center;padding:12px 8px;gap:6px;box-shadow:4px 0 20px rgba(0,0,0,.06)}
+  #nav button{flex:none;padding:9px 2px;font-size:11px}
+  #nav button i{font-size:22px}
+  #varaq{left:auto;right:14px;top:14px;bottom:14px;width:430px;height:auto;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  #varaq.yigiq{transform:translateX(115%)}
+  #tepa{left:100px}
+  body.ochiq #boshq{right:458px}
+  #boshq{transition:right .3s}
+}
+#ichi{flex:1;min-height:0;overflow-y:auto;padding:0 14px 12px;-webkit-overflow-scrolling:touch}
 .qator{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .qator:last-child{border:0}
 .av{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
@@ -83,7 +96,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v1.10</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.0</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -92,18 +105,18 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
   <div class="chip" id="rejaChip" style="display:none">📅</div>
 </div>
 <div id="boshq"><button data-b="chap" title="Chapga">↺</button><button data-b="ong" title="O'ngga">↻</button><button data-b="yaqin" title="Yaqin">＋</button><button data-b="uzoq" title="Uzoq">－</button><button data-b="markaz" title="Markaz">⌂</button><button id="ktBtn" title="Kun/tun">☀️</button></div>
+<nav id="nav">
+  <button data-t="ofis" class="on"><i>🏢</i><span>Ofis</span></button>
+  <button data-t="chat"><i>💬</i><span>Chat</span></button>
+  <button data-t="jamoa"><i>👥</i><span>Jamoa</span></button>
+  <button data-t="loyiha"><i>📁</i><span>Loyihalar</span></button>
+  <button data-t="tosiq"><i>⚠️</i><span>To'siqlar</span></button>
+  <button data-t="reja"><i>📅</i><span>Reja</span></button>
+  <button data-t="tarix"><i>🕓</i><span>Tarix</span></button>
+  <button data-t="mac"><i>🖥</i><span>Mac</span></button>
+</nav>
 <div id="varaq" class="yigiq">
-  <div id="tutqich"><b></b></div>
-  <div id="tablar">
-    <button data-t="chat">💬 Chat</button>
-    <button data-t="jamoa" class="on">Jamoa</button>
-    <button data-t="loyiha">Loyihalar</button>
-    <button data-t="tosiq">To'siqlar</button>
-    <button data-t="reja">📅 Reja</button>
-    <button data-t="tarix">🕓 Tarix</button>
-    <button data-t="mac">🖥 Mac</button>
-    
-  </div>
+  <div id="phead"><b id="ptitle">Jamoa</b><button id="pyop" title="Yopish">✕</button></div>
   <div id="ichi"></div>
   <div id="buyruq"><button id="mik" title="Ovozli buyruq">🎤</button><textarea id="bmatn" placeholder="Sardorga yozing…"></textarea><button id="byubor">➤</button></div>
 </div>
@@ -117,7 +130,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "1.10";
+const VERSIYA = "2.0";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -333,7 +346,7 @@ new GLTFLoader().load("ofis.glb", (g) => {
   kunTun(true);
   document.getElementById("yuklash").remove();
   odamlarniYarat();
-  yangila().then(() => { if (HASH.get("karta")) loyihaKarta(HASH.get("karta")); if (HASH.get("agent")) setTimeout(() => agentKarta(HASH.get("agent")), 500); if (HASH.get("tab")) setTimeout(() => document.querySelector(`#tablar [data-t="${HASH.get("tab")}"]`)?.click(), 600); });
+  yangila().then(() => { if (HASH.get("karta")) loyihaKarta(HASH.get("karta")); if (HASH.get("agent")) setTimeout(() => agentKarta(HASH.get("agent")), 500); if (HASH.get("tab")) setTimeout(() => tabOch(HASH.get("tab")), 600); });
 }, undefined, (e) => { document.getElementById("yuklash").textContent = "Model yuklanmadi"; });
 
 // ---------- odamchalar ----------
@@ -450,7 +463,7 @@ function ekstra() {
   if (["reja", "mac"].includes(tab) && !ochiqKarta) varaqChiz();
 }
 document.getElementById("renderChip").onclick = () => agentKarta("motion-quruvchi");
-document.getElementById("rejaChip").onclick = () => { ochiqKarta = null; document.querySelector('#tablar [data-t="reja"]').click(); };
+document.getElementById("rejaChip").onclick = () => { ochiqKarta = null; tabOch("reja"); };
 setInterval(yangila, 3000);
 
 function vaqtOldin(t) {
@@ -597,18 +610,24 @@ function kadr(vaqt = 0) {
 requestAnimationFrame(kadr);
 
 // ---------- pastki varaq ----------
-let tab = "jamoa"; let CHAT = []; let chatVaqt = 0;
+let tab = "ofis"; let CHAT = []; let chatVaqt = 0;
 const varaq = document.getElementById("varaq");
-document.getElementById("tutqich").onclick = () => varaq.classList.toggle("yigiq");
+const NOMI = { chat: "💬 Sardor bilan chat", jamoa: "👥 Jamoa", loyiha: "📁 Loyihalar", tosiq: "⚠️ To'siqlar", reja: "📅 Reja", tarix: "🕓 Bugungi tarix", mac: "🖥 Mac holati" };
+function navBelgi() { document.querySelectorAll("#nav button").forEach((x) => x.classList.toggle("on", x.dataset.t === tab)); document.getElementById("ptitle").textContent = NOMI[tab] || ""; }
+function panelYop() { ochiqKarta = null; AGENT_CHAT = null; document.getElementById("bmatn").placeholder = "Sardorga yozing…"; tg?.BackButton?.hide();
+  tab = "ofis"; varaq.classList.add("yigiq"); document.body.classList.remove("ochiq"); navBelgi(); }
+function panelOch() { varaq.classList.remove("yigiq"); document.body.classList.add("ochiq"); if (tab === "ofis") tab = "jamoa"; navBelgi(); }
+function tabOch(t) { if (ochiqKarta) kartaYop(); tab = t; const ich = document.getElementById("ichi"); ich._h = null; panelOch(); varaqChiz(); ich.scrollTop = t === "chat" ? ich.scrollHeight : 0; }
+document.getElementById("pyop").onclick = () => panelYop();
 function kartaYop() {
   ochiqKarta = null; AGENT_CHAT = null; document.getElementById("bmatn").placeholder = "Sardorga yozing…";
   const ich = document.getElementById("ichi"); ich._oxirgi = null; ich._h = null; tg?.BackButton?.hide(); varaqChiz();
 }
 tg?.BackButton?.onClick(() => kartaYop());
-document.querySelectorAll("#tablar button").forEach((b) => (b.onclick = () => {
-  if (ochiqKarta) kartaYop();
-  tab = b.dataset.t; document.querySelectorAll("#tablar button").forEach((x) => x.classList.toggle("on", x === b));
-  varaq.classList.remove("yigiq"); varaqChiz();
+document.querySelectorAll("#nav button").forEach((b) => (b.onclick = () => {
+  const t = b.dataset.t; tg?.HapticFeedback?.selectionChanged();
+  if (t === "ofis" || (t === tab && !ochiqKarta && !varaq.classList.contains("yigiq"))) return panelYop();
+  tabOch(t);
 }));
 function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 2200); }
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -618,6 +637,7 @@ let ochiqKarta = null, TARIX = null;
 function yoz(el, h) { if (el._h === h) return false; el.innerHTML = h; el._h = h; return true; }
 function varaqChiz() {
   const ich = document.getElementById("ichi");
+  if (tab === "ofis" && !ochiqKarta) return;
   if (!H) { yoz(ich, `<div class="bosh">Ma'lumot yo'q</div>`); return; }
   if (ochiqKarta) { const yangi = `<button class="tugma ikki" data-yop style="margin:2px 0 4px;padding:8px 12px">← Orqaga</button>` + ochiqKarta(); if (yangi !== ich._oxirgi) { const st = ich.scrollTop; yoz(ich, yangi); ich._oxirgi = yangi; ich.scrollTop = st; bogla(); } return; }
   ich._oxirgi = null;
@@ -651,7 +671,7 @@ function varaqChiz() {
     const R = H.reja || {}; const bugun = new Date(), oxir = new Date(bugun.getFullYear(), bugun.getMonth() + 1, 0).getDate();
     const qk = Math.max(1, oxir - bugun.getDate() + 1), kuniga = (Math.max(0, (R.reja || 50) - (R.bajarildi || 0)) / qk).toFixed(1);
     yoz(ich, `<div class="karta"><b>📅 ${esc(R.oy || "")} · ${R.bajarildi ?? "?"}/${R.reja ?? 50} video</b><div class="bar"><i style="width:${Math.min(100, (R.bajarildi || 0) / (R.reja || 50) * 100)}%"></i></div>
-      <div style="margin-top:8px;font-size:13.5px">Rejaga yetish: <b>kuniga ${kuniga}</b> video · ${qk} kun qoldi${R.oy_ichida != null ? ` · shu oyda ${R.oy_ichida}` : ""}</div>
+      <div style="margin-top:8px;font-size:13.5px">Rejaga yetish: <b>kuniga ${kuniga}</b> video · ${qk} kun qoldi</div>
       <div style="color:var(--mut);font-size:11.5px;margin-top:4px">${esc(R.manba || "")} · ${esc(R.yangilandi || "")}</div></div>
       <div class="karta"><b>✅ Bugun qilingan · ${(R.bugun || []).length}</b>${(R.bugun || []).map((x) => `<div class="tl"><span>✓</span>${esc(x)}</div>`).join("") || '<div class="bosh">Hali yo\'q</div>'}</div>
       <div class="qatorlar"><button class="tugma ikki" data-cmd="Bugun qilingan ishlarni yangila">🔄 Yangilash</button></div>`);
@@ -681,7 +701,7 @@ function varaqChiz() {
     yoz(ich, n.length ? [...n].reverse().map((x) => `<div class="karta"><b style="font-size:13.5px">${esc(x.vazifa)}</b><div style="color:var(--mut);font-size:12.5px;margin-top:4px">${esc(x.holat)}</div><div style="font-size:12px;margin-top:4px">➡️ ${esc(x.keyingi)}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">${esc(x.vaqt)}</div></div>`).join("") : `<div class="bosh">Navbat bo'sh</div>`);
   }
 }
-function kartaOch(fn) { ochiqKarta = fn; tg?.BackButton?.show(); varaq.classList.remove("yigiq"); document.getElementById("ichi")._oxirgi = null; varaqChiz(); document.getElementById("ichi").scrollTop = 0; }
+function kartaOch(fn) { ochiqKarta = fn; tg?.BackButton?.show(); panelOch(); document.getElementById("ichi")._oxirgi = null; varaqChiz(); document.getElementById("ichi").scrollTop = 0; }
 function bogla() {
   const ich = document.getElementById("ichi");
   ich.querySelectorAll("[data-yop]").forEach((b) => b.onclick = () => kartaYop());
@@ -817,13 +837,13 @@ async function buyruqYubor(matn) {
   if (!onlayn) { toast("Mac o'chiq — buyruqni Telegram chatga yozing"); return; }
   const agent = AGENT_CHAT && AGENT_CHAT !== "jasur" ? AGENT_CHAT : "sardor";
   try { const r = await apiPost("/api/buyruq", { matn, agent }); if (r.ok) { tg?.HapticFeedback?.notificationOccurred("success"); toast("✅ " + XODIM[agent] + "ga yuborildi"); document.getElementById("bmatn").value = "";
-    if (!AGENT_CHAT) { ochiqKarta = null; document.querySelector('#tablar [data-t="chat"]').click(); } chatYangila(); } else toast(r.xato || "Xato"); }
+    if (!AGENT_CHAT) { ochiqKarta = null; tabOch("chat"); } chatYangila(); } else toast(r.xato || "Xato"); }
   catch (e) { toast("Yuborilmadi"); }
 }
 document.getElementById("bmatn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); buyruqYubor(e.target.value); } });
 document.getElementById("byubor").onclick = () => buyruqYubor(document.getElementById("bmatn").value);
-document.getElementById("tosiqChip").onclick = () => { ochiqKarta = null; document.querySelector('#tablar [data-t="tosiq"]').click(); };
-renderer.domElement.addEventListener("pointerdown", () => { if (!varaq.classList.contains("yigiq") && !ochiqKarta) varaq.classList.add("yigiq"); });
+document.getElementById("tosiqChip").onclick = () => { ochiqKarta = null; tabOch("tosiq"); };
+renderer.domElement.addEventListener("pointerdown", () => { if (innerWidth < 820 && !varaq.classList.contains("yigiq") && !ochiqKarta) panelYop(); });
 </script>
 </body>
 </html>
