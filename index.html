@@ -50,6 +50,13 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
 #nav button[data-t="loyiha"] i{background:linear-gradient(145deg,#fbbf24,#d97706)}
 #nav button[data-t="tosiq"] i{background:linear-gradient(145deg,#fb7185,#e11d48)}
 #nav button[data-t="reja"] i{background:linear-gradient(145deg,#34d399,#0d9488)}
+#nav button[data-t="post"] i{background:linear-gradient(145deg,#f472b6,#c026d3)}
+.chip{border:1.5px solid #d8d3c8;background:#fff;border-radius:999px;padding:8px 14px;font:600 13.5px -apple-system,Inter,sans-serif;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.pgrid img,.pgrid video,.pqosh{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#eee}
+.pqosh{border:2px dashed #cfc8bb;background:#faf8f3;font-size:26px;color:#8a8478;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pqosh small{font-size:11px;margin-top:2px}
 #nav button[data-t="tarix"] i{background:linear-gradient(145deg,#94a3b8,#475569)}
 #nav button[data-t="mac"] i{background:linear-gradient(145deg,#60a5fa,#1e40af)}
 #nav button.on{background:#1d2129;color:#fff}
@@ -157,7 +164,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.8</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.9</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -172,6 +179,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
   <button data-t="chat"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i><span>Chat</span></button>
   <button data-t="jamoa"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.9c1.9.6 3.1 2.3 3.5 5.1"/></svg></i><span>Jamoa</span></button>
   <button data-t="loyiha"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.2h6.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></i><span>Loyihalar</span></button>
+  <button data-t="post"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l15-6v14L3 13z"/><path d="M7 12.5V18a2 2 0 0 0 4 0v-4"/><path d="M21 9v6"/></svg></i><span>Post</span></button>
   <button data-t="tosiq"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.2M12 17.2v.1"/></svg></i><span>To'siqlar</span></button>
   <button data-t="reja"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2"/></svg></i><span>Reja</span></button>
   <button data-t="tarix"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>Tarix</span></button>
@@ -212,7 +220,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "3.8";
+const VERSIYA = "3.9";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -401,11 +409,11 @@ function monitorChiz(id, a) {
   M.tex.needsUpdate = true;
 }
 const XONA_RANG = { sardor: "#b07d3c", "motion-quruvchi": "#3d7bff", tanqidchi: "#e0607a", "referens-tahlilchi": "#8a64d6",
-  tekshiruvchi: "#2fb36b", arxivchi: "#9a7b4f", "ui-dizayner": "#1fb5c9", hisobchi: "#d8a71e", "oddiy-ish": "#ef8a4a", jasur: "#2f3b52" };
+  tekshiruvchi: "#2fb36b", arxivchi: "#9a7b4f", "ui-dizayner": "#1fb5c9", hisobchi: "#d8a71e", "oddiy-ish": "#ef8a4a", smm: "#db2777", ssenariy: "#7c3aed", jasur: "#2f3b52" };
 const XODIM = { sardor: "Sardor", "motion-quruvchi": "Kamron", tanqidchi: "Nigora", "referens-tahlilchi": "Dilnoza",
-  tekshiruvchi: "Otabek", arxivchi: "Rustam", "ui-dizayner": "Ziyoda", hisobchi: "Javohir", "oddiy-ish": "Malika", jasur: "Jasur" };
+  tekshiruvchi: "Otabek", arxivchi: "Rustam", "ui-dizayner": "Ziyoda", hisobchi: "Javohir", "oddiy-ish": "Malika", smm: "Komila", ssenariy: "Abdurahmon", jasur: "Jasur" };
 const ROL = { sardor: "Bosh montajchi", "motion-quruvchi": "Motion quruvchi", tanqidchi: "Art-direktor", "referens-tahlilchi": "Referens tahlilchi",
-  tekshiruvchi: "QA nazoratchi", arxivchi: "Arxivchi", "ui-dizayner": "UI dizayner", hisobchi: "Hisobchi", "oddiy-ish": "Yordamchi", jasur: "Rahbar" };
+  tekshiruvchi: "QA nazoratchi", arxivchi: "Arxivchi", "ui-dizayner": "UI dizayner", hisobchi: "Hisobchi", "oddiy-ish": "Yordamchi", smm: "SMM-menejer", ssenariy: "Ssenariyst", jasur: "Rahbar" };
 let ekranMat = null;
 
 new GLTFLoader().load("ofis.glb", (g) => {
@@ -444,21 +452,21 @@ new GLTFLoader().load("ofis.glb", (g) => {
   kunTun(true);
   document.getElementById("yuklash").remove();
   odamlarniYarat();
-  yangila().then(() => { if (HASH.get("karta")) loyihaKarta(HASH.get("karta")); if (HASH.get("agent")) setTimeout(() => agentKarta(HASH.get("agent")), 500); if (HASH.get("tab")) setTimeout(() => tabOch(HASH.get("tab")), 600); if (HASH.get("masof") && SINOV) setTimeout(() => masofOch(), 800); });
+  yangila().then(() => { if (HASH.get("karta")) loyihaKarta(HASH.get("karta")); if (HASH.get("agent")) setTimeout(() => agentKarta(HASH.get("agent")), 500); if (HASH.get("tab")) setTimeout(() => tabOch(HASH.get("tab")), 600); if (HASH.get("post")) setTimeout(() => postKarta(HASH.get("post") === "yangi" ? null : HASH.get("post")), 700); if (HASH.get("masof") && SINOV) setTimeout(() => masofOch(), 800); });
 }, undefined, (e) => { document.getElementById("yuklash").textContent = "Model yuklanmadi"; });
 
 // ---------- odamchalar ----------
 const ODAM = {};
 const KIYIM = { sardor: "#2f3e55", jasur: "#1f2430", "motion-quruvchi": "#5a6b7d", tanqidchi: "#c9b8a6", "referens-tahlilchi": "#8a9aa8",
-  tekshiruvchi: "#e9e7e2", arxivchi: "#6b5a48", "ui-dizayner": "#9aa7b0", hisobchi: "#3c4a3e", "oddiy-ish": "#b5a089" };
+  tekshiruvchi: "#e9e7e2", arxivchi: "#6b5a48", "ui-dizayner": "#9aa7b0", hisobchi: "#3c4a3e", "oddiy-ish": "#b5a089", smm: "#e8a5c4", ssenariy: "#4b4f6b" };
 function odamYasa(id) {
   const rang = new THREE.Color(KIYIM[id] || XONA_RANG[id]);
   const g = new THREE.Group();
   const m = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .7 });
   const tana = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.42, 6, 14), new THREE.MeshStandardMaterial({ color: rang, roughness: .85 })); tana.position.y = 0.72;
   const TERI = { sardor: "#e2b48c", jasur: "#d9a77f", tanqidchi: "#f0c8a8", "referens-tahlilchi": "#f2cfb0", "oddiy-ish": "#efc4a0", "ui-dizayner": "#f1cbaa" };
-  const SOCH = { sardor: "#1e1a18", jasur: "#1a1614", tanqidchi: "#5a3420", "referens-tahlilchi": "#2a1d17", "oddiy-ish": "#7a4a2a", "ui-dizayner": "#3b2a20", hisobchi: "#3a3a3a", arxivchi: "#555" };
-  const AYOL = ["tanqidchi", "referens-tahlilchi", "oddiy-ish", "ui-dizayner"].includes(id);
+  const SOCH = { smm: "#4a2a1c", ssenariy: "#191512", sardor: "#1e1a18", jasur: "#1a1614", tanqidchi: "#5a3420", "referens-tahlilchi": "#2a1d17", "oddiy-ish": "#7a4a2a", "ui-dizayner": "#3b2a20", hisobchi: "#3a3a3a", arxivchi: "#555" };
+  const AYOL = ["tanqidchi", "referens-tahlilchi", "oddiy-ish", "ui-dizayner", "smm"].includes(id);
   const bosh = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), m(TERI[id] || "#e6b892")); bosh.position.y = 1.25;
   const soch = new THREE.Mesh(new THREE.SphereGeometry(0.178, 18, 14, 0, Math.PI * 2, 0, Math.PI / (AYOL ? 1.7 : 2.1)), m(SOCH[id] || "#2d2420")); soch.position.y = 1.27;
   if (AYOL) { const d = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.22, 3, 8), m(SOCH[id])); d.position.set(0, 1.12, -0.12); g.add(d); }
@@ -479,7 +487,21 @@ function odamYasa(id) {
   g.position.copy(boshJoy);
   return { id, g, tana, bosh, o1, o2, q1, q2, pf, maqsad: boshJoy.clone(), yol: [], holat: "bo'sh", faza: Math.random() * 6, otir: true };
 }
-function odamlarniYarat() { Object.keys(XODIM).forEach((id) => (ODAM[id] = odamYasa(id))); }
+function yangiStollar() {   // glb'da joyi yo'q yangi xodimlar uchun oddiy stol + monitor
+  const J = { smm: [0.4, 0, 6.1], ssenariy: [-4.6, 0, 6.1] };
+  for (const [id, [x, y, z]] of Object.entries(J)) {
+    if (NUQTA["JOY_" + id]) continue;
+    NUQTA["JOY_" + id] = new THREE.Vector3(x, y, z);
+    const m = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .6 });
+    const st = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.65), m("#d9c6a5")); st.position.set(x, 0.74, z - 0.62);
+    const oy = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 0.04), m("#8a7d6a")); oy.position.set(x, 0.38, z - 0.92);
+    const mon = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.38, 0.04), m("#1d2129")); mon.position.set(x, 1.05, z - 0.78);
+    const ekr = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.32), new THREE.MeshBasicMaterial({ color: XONA_RANG[id] })); ekr.position.set(x, 1.05, z - 0.755);
+    const kr = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.46), m("#2a2c31")); kr.position.set(x, 0.46, z);
+    [st, oy, mon, ekr, kr].forEach((o) => scene.add(o));
+  }
+}
+function odamlarniYarat() { yangiStollar(); Object.keys(XODIM).forEach((id) => (ODAM[id] = odamYasa(id))); }
 
 // yo'l: avval yo'lak (zal chetidagi y), keyin maqsad — devorlardan o'tmaslik uchun oddiy marshrut
 const YOLAK_Z = 3.0; // three.js'da Blender -y -> +z. Zal shimoliy chizig'i: blender y=2.2 -> z=-2.2
@@ -711,7 +733,7 @@ requestAnimationFrame(kadr);
 // ---------- pastki varaq ----------
 let tab = "ofis"; let CHAT = []; let chatVaqt = 0;
 const varaq = document.getElementById("varaq");
-const NOMI = { terminal: "⌨️ Terminal — jonli", chat: "💬 Sardor bilan chat", jamoa: "👥 Jamoa", loyiha: "📁 Loyihalar", tosiq: "⚠️ To'siqlar", reja: "📅 Reja", tarix: "🕓 Bugungi tarix", mac: "🖥 Mac holati" };
+const NOMI = { post: "📣 Post va reels", terminal: "⌨️ Terminal — jonli", chat: "💬 Sardor bilan chat", jamoa: "👥 Jamoa", loyiha: "📁 Loyihalar", tosiq: "⚠️ To'siqlar", reja: "📅 Reja", tarix: "🕓 Bugungi tarix", mac: "🖥 Mac holati" };
 function navBelgi() { document.querySelectorAll("#nav button").forEach((x) => x.classList.toggle("on", x.dataset.t === tab));
   const b = document.querySelector(`#nav button[data-t="${tab}"] i`); const t = document.getElementById("ptitle");
   t.innerHTML = (b ? `<i class="pik" style="background:${getComputedStyle(b).backgroundImage}">${b.innerHTML}</i>` : "") + `<span>${(NOMI[tab] || "").replace(/^\S+\s/, "")}</span>`; }
@@ -771,6 +793,24 @@ function varaqChiz() {
       tg?.HapticFeedback?.impactOccurred("medium");
       const r = await apiPost("/api/tosiq", { id: b.dataset.t, tugma: b.dataset.b }); toast(r.xabar || (r.ok ? "Bosildi" : "Xato")); yangila();
     }));
+  } else if (tab === "post") {
+    const U = H.ulangan || {}, PS = H.postlar || [], PL = H.plan || [], bugun = new Date().toISOString().slice(0, 10);
+    yoz(ich, `<button class="tugma" id="pYangi" style="width:100%;padding:14px;margin:2px 0 8px">＋ Yangi post yoki reels</button>
+      <div class="karta"><b>🔗 Ulanishlar</b><div class="tl"><span>${U.tg ? "✅" : "⚪️"}</span>Telegram kanal: <b>${esc(U.tg || "ulanmagan")}</b></div>
+        <div class="tl"><span>${U.ig ? "✅" : "⚪️"}</span><div style="flex:1">Instagram: <b>${U.ig ? "@" + esc(U.ig) : "ulanmagan"}</b></div><button class="tugma ikki" id="igUlash" style="padding:6px 12px">${U.ig ? "Qayta ulash" : "Ulash"}</button></div></div>
+      <div class="karta"><b>📣 Postlar · Komila</b>${PS.length ? PS.map((p) => { const h = POST_HOL[p.holat] || [p.holat, "#999"]; return `<div class="qator" data-p="${p.id}"><div class="av" style="background:${h[1]}">${p.fayllar.some((f) => f.tur === "video") ? "🎬" : p.fayllar.length ? "🖼" : "📝"}</div>
+        <div class="t"><b>${esc((p.matn || p.buyruq || "Matn hali yo'q").split("\n")[0].slice(0, 46))}</b><span>${p.platforma.map((k) => PL_NOM[k]).join(" + ")} · ${p.fayllar.length} fayl · ${p.holat === "rejada" ? "🕒 " + new Date(p.vaqt * 1000).toLocaleString("uz", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : vaqtOldin(p.joylandi || p.t)}</span></div>
+        <span class="tag" style="background:${h[1]};color:#fff">${h[0]}</span></div>`; }).join("") : '<div class="bosh">Hali post yo\'q. «＋ Yangi post» ni bosing, albomdan rasm yoki video tanlang.</div>'}</div>
+      <div class="karta"><b>🗓 Kontent-plan · Abdurahmon</b>${PL.length ? PL.map((x, i) => `<div class="qator" data-kp="${i}" style="${x.sana < bugun ? "opacity:.5" : ""}"><div class="av" style="background:#7c3aed;font-size:12px;line-height:1.05;text-align:center">${esc(x.sana.slice(8, 10))}<br>${esc(x.sana.slice(5, 7))}</div>
+        <div class="t"><b>${esc(x.mavzu)}</b><span>${esc(x.platforma)} · ${esc(x.format)} · ssenariy ${x.ssenariy ? "✅" : "—"}</span></div></div>`).join("") : '<div class="bosh">Plan hali yo\'q — pastdagi tugma bilan Abdurahmonga ayting</div>'}
+        <div class="qatorlar" style="margin-top:8px"><button class="tugma ikki" data-ss="Keyingi 7 kunga kontent-plan tuz (Instagram + Telegram @jfilmst): har kunga mavzu, format (reels/post/stories), qisqa g'oya">🗓 Haftalik plan</button>
+        <button class="tugma ikki" data-ss="Oyning qolgan kunlariga kontent-plan tuz (Instagram + Telegram @jfilmst)">📅 Oylik plan</button>
+        <button class="tugma ikki" data-ss="Plandagi ssenariysi yo'q mavzularga reels ssenariylarini yoz">🎬 Ssenariylar</button></div></div>`);
+    ich.querySelector("#pYangi").onclick = () => postKarta(null);
+    ich.querySelector("#igUlash").onclick = igKarta;
+    ich.querySelectorAll("[data-p]").forEach((q) => (q.onclick = () => postKarta(q.dataset.p)));
+    ich.querySelectorAll("[data-kp]").forEach((q) => (q.onclick = () => kpKarta(+q.dataset.kp)));
+    ich.querySelectorAll("[data-ss]").forEach((b) => (b.onclick = () => agentgaYubor("ssenariy", b.dataset.ss)));
   } else if (tab === "reja") {
     const R = H.reja || {}; const bugun = new Date(), oxir = new Date(bugun.getFullYear(), bugun.getMonth() + 1, 0).getDate();
     const qk = Math.max(1, oxir - bugun.getDate() + 1), kuniga = (Math.max(0, (R.reja || 50) - (R.bajarildi || 0)) / qk).toFixed(1);
@@ -826,6 +866,7 @@ function kartaOch(fn) { ochiqKarta = fn; tg?.BackButton?.show(); panelOch(); doc
 function bogla() {
   const ich = document.getElementById("ichi");
   ich.querySelectorAll("[data-yop]").forEach((b) => b.onclick = () => kartaYop());
+  postBogla();
   ich.querySelectorAll("[data-cmd]").forEach((b) => (b.onclick = () => buyruqYubor(b.dataset.cmd)));
   ich.querySelectorAll("[data-yoz]").forEach((b) => (b.onclick = () => { const t = document.getElementById("bmatn"); t.value = b.dataset.yoz; t.focus(); }));
   const vt = document.getElementById("vTan"), pl = document.getElementById("vPl");
@@ -868,8 +909,136 @@ const TEZKOR = {
   "ui-dizayner": ["Qaysi ekranni chizyapsan?", "UI qatlamlarini yubor"],
   arxivchi: ["Nimalarni arxivlash mumkin?", "Disk joyi qancha?"],
   hisobchi: ["Bugungi hisobot", "Oylik holat (50 dan)", "Bugun nechta video?"],
+  smm: ["Bugungi post g'oyalari", "Postlar holati", "Eng yaxshi chiqish vaqti?"],
+  ssenariy: ["Haftalik kontent-plan tuz", "Reels ssenariysi yoz", "Trend mavzular"],
 };
 let AGENT_CHAT = null;
+// ---------- Post va reels (Komila) + kontent-plan (Abdurahmon) ----------
+const POST_HOL = { qoralama: ["Qoralama", "#9aa0a8"], tayyor: ["Matn tayyor", "#3d7bff"], rejada: ["Rejada", "#8a64d6"], joylanmoqda: ["Joylanmoqda…", "#f5a524"], joylandi: ["Joylandi", "#2fb36b"], xato: ["Xato", "#e5484d"] };
+const PL_NOM = { tg: "Telegram", ig: "Instagram" };
+let POST_T = null, POST_PREF = "";
+async function agentgaYubor(agent, matn) {
+  if (!onlayn) return toast("Mac o'chiq");
+  const r = await apiPost("/api/buyruq", { matn, agent }); tg?.HapticFeedback?.notificationOccurred(r.ok ? "success" : "error");
+  toast(r.ok ? "✅ " + XODIM[agent] + "ga yuborildi" : r.xato || "Xato");
+}
+function varaqYangi() { const ich = document.getElementById("ichi"); ich._oxirgi = null; varaqChiz(); }
+function postSinx() {
+  if (!POST_T?.id) return; const s = (H?.postlar || []).find((p) => p.id === POST_T.id);
+  if (s && JSON.stringify(s) !== JSON.stringify(POST_T._srv)) { const l = POST_T; POST_T = { ...s, _srv: s }; if (l._iflos) { POST_T.matn = l.matn; POST_T._iflos = true; } }
+}
+const mediaUrl = (p, f) => `${API}/api/post_media?t=${TOKEN}&id=${p.id}&nom=${encodeURIComponent(f.nom)}`;
+async function postId() { if (POST_T?.id) return; const r = await apiPost("/api/post", { platforma: ["tg"] }); POST_T = { ...r, _srv: r }; }
+async function postSaqla() {
+  if (!POST_T?.id) return; const r = await apiPost("/api/post", { id: POST_T.id, matn: POST_T.matn, platforma: POST_T.platforma, vaqt: POST_T.vaqt || 0 });
+  if (r.id) POST_T = { ...r, _srv: r };
+}
+function postKarta(id) {
+  tab = "post";
+  AGENT_CHAT = "smm"; document.getElementById("bmatn").placeholder = "Komilaga yozing…";
+  const s = id && (H.postlar || []).find((p) => p.id === id); POST_T = s ? { ...s, _srv: s } : null;
+  const och = () => kartaOch(postKartaH);
+  if (!TOKEN && onlayn) apiGet("/api/token").then((r) => r.json()).then((d) => { TOKEN = d.t; }).catch(() => {}).finally(och); else och();
+}
+function postKartaH() {
+  postSinx();
+  const p = POST_T || { fayllar: [], platforma: ["tg"], matn: "", holat: "qoralama" }, h = POST_HOL[p.holat] || [p.holat, "#999"], U = H.ulangan || {};
+  const qulf = ["joylanmoqda", "joylandi"].includes(p.holat);
+  const fl = p.fayllar.map((f) => f.tur === "video" ? `<video src="${mediaUrl(p, f)}#t=0.5" muted playsinline preload="metadata"></video>` : `<img src="${mediaUrl(p, f)}">`).join("");
+  return `<div class="karta"><div style="display:flex;justify-content:space-between;align-items:center"><b>📣 ${p.id ? "Post " + p.id : "Yangi post"}</b><span class="tag" style="background:${h[1]};color:#fff">${h[0]}</span></div>
+    <div class="pgrid">${fl}${qulf ? "" : `<button class="pqosh" id="pAlbom">＋<small>Albomdan</small></button>`}</div>
+    <div id="pYuk" style="display:none;margin-top:8px;font-weight:600"></div><input type="file" id="pFayl" accept="image/*,video/*" multiple hidden>
+    <div class="qatorlar" style="margin-top:10px">${["tg", "ig"].map((k) => `<button class="chip ${p.platforma.includes(k) ? "on" : ""}" data-pl="${k}" ${qulf ? "disabled" : ""}>${k === "tg" ? "✈️" : "📸"} ${PL_NOM[k]}${k === "ig" && !U.ig ? " · ulanmagan" : ""}</button>`).join("")}</div></div>
+   <div class="karta"><b>✍️ Komilaga topshiriq</b><div style="color:var(--mut);font-size:12px">Qanday post kerak: mavzu, ohang, xeshteg, chaqiriq</div>
+    <textarea class="inp" id="pBuyruq" rows="2" placeholder="Masalan: shu reels uchun qisqa, qiziqarli caption, oxirida obuna chaqirig'i"></textarea>
+    <button class="tugma" id="pKomila" style="width:100%;margin-top:6px" ${qulf ? "disabled" : ""}>Komila yozsin</button>
+    ${p.buyruq ? `<div style="color:var(--mut);font-size:12px;margin-top:6px">Oxirgi topshiriq: ${esc(p.buyruq)}</div>` : ""}</div>
+   <div class="karta"><b>📝 Post matni</b><textarea class="inp" id="pMatn" rows="7" placeholder="Komila yozadi yoki o'zingiz yozing" ${qulf ? "readonly" : ""}></textarea>
+    <div style="color:var(--mut);font-size:11.5px" id="pSoni"></div>
+    <div style="font-size:13px;margin-top:8px">🕒 Vaqt (bo'sh qoldirsangiz — darhol)</div><input class="inp" type="datetime-local" id="pVaqt" ${qulf ? "disabled" : ""}></div>
+   ${p.natija && Object.keys(p.natija).length ? `<div class="karta"><b>Natija</b>${Object.entries(p.natija).map(([k, v]) => `<div class="tl"><span>${v.ok ? "✅" : "❌"}</span>${PL_NOM[k]}: ${v.ok ? (v.havola ? `<a href="${esc(v.havola)}" target="_blank">ochish</a>` : "chiqdi") : esc(v.xato)}</div>`).join("")}</div>` : ""}
+   ${qulf ? "" : `<button class="tugma" id="pJoyla" style="width:100%;padding:14px;margin:4px 0">📣 ${p.holat === "rejada" ? "Rejani yangilash" : "Joylash"}</button>`}
+   ${p.id && p.holat !== "joylanmoqda" ? `<button class="tugma ikki" id="pArxiv" style="width:100%;margin-top:4px">🗄 Arxivga</button>` : ""}`;
+}
+function postBogla() {
+  const ich = document.getElementById("ichi"), m = ich.querySelector("#pMatn"); if (!m) return;
+  const p = POST_T || { fayllar: [], platforma: ["tg"], matn: "", vaqt: 0 }, sn = ich.querySelector("#pSoni");
+  const soni = () => { const n = m.value.length; sn.textContent = `${n} belgi` + (n > 1024 ? " · Telegram'da matn alohida xabar bo'lib chiqadi" : "") + (n > 2200 ? " · Instagram 2200 dan ortig'ini qirqadi" : ""); };
+  if (document.activeElement !== m) m.value = p.matn || ""; soni();
+  m.oninput = async () => { await postId(); POST_T.matn = m.value; POST_T._iflos = true; soni(); clearTimeout(m._t); m._t = setTimeout(postSaqla, 1200); };
+  const bq = ich.querySelector("#pBuyruq"); if (POST_PREF && !bq.value) { bq.value = POST_PREF; POST_PREF = ""; }
+  const v = ich.querySelector("#pVaqt");
+  if (document.activeElement !== v) v.value = p.vaqt ? new Date(p.vaqt * 1000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
+  v.onchange = async () => { await postId(); POST_T.vaqt = v.value ? Math.floor(new Date(v.value).getTime() / 1000) : 0; await postSaqla(); };
+  ich.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = async () => {
+    await postId(); const k = b.dataset.pl, st = new Set(POST_T.platforma); st.has(k) ? st.delete(k) : st.add(k);
+    if (!st.size) return toast("Kamida bitta platforma"); if (k === "ig" && st.has("ig") && !H.ulangan?.ig) toast("Instagram hali ulanmagan — Post bo'limida «Ulash»");
+    POST_T.platforma = [...st]; await postSaqla(); varaqYangi();
+  }));
+  const fi = ich.querySelector("#pFayl"), al = ich.querySelector("#pAlbom"); if (al) al.onclick = () => fi.click();
+  fi.onchange = async () => {
+    const fs = [...fi.files]; if (!fs.length) return; await postId(); const y = ich.querySelector("#pYuk"); y.style.display = "block";
+    for (const [i, f] of fs.entries()) {
+      if (f.size > 95 * 1024 * 1024) { toast(`${f.name}: 95 MB dan katta — tunnel o'tkazmaydi`); continue; }
+      await new Promise((ok) => { const x = new XMLHttpRequest();
+        x.open("POST", `${API}/api/post_yukla?id=${POST_T.id}&nom=${encodeURIComponent(f.name)}${SINOV ? "&sinov=" + SINOV : ""}`);
+        x.setRequestHeader("X-Init", INIT); x.setRequestHeader("X-Kalit", ILOVA_K); x.setRequestHeader("X-Qurilma", QURILMA); x.setRequestHeader("Content-Type", "application/octet-stream");
+        x.upload.onprogress = (e) => { y.textContent = `⬆️ ${i + 1}/${fs.length} yuklanmoqda: ${Math.round(e.loaded / e.total * 100)}%`; };
+        x.onload = () => { try { const r = JSON.parse(x.responseText); if (r.id) { const l = POST_T; POST_T = { ...r, _srv: r }; if (l._iflos) { POST_T.matn = l.matn; POST_T._iflos = true; } } else toast(r.xato || "Yuklanmadi"); } catch (e) { toast("Yuklanmadi"); } ok(); };
+        x.onerror = () => { toast("Yuklanmadi — internetni tekshiring"); ok(); }; x.send(f); });
+    }
+    tg?.HapticFeedback?.notificationOccurred("success"); varaqYangi();
+  };
+  const kb = ich.querySelector("#pKomila"); if (kb) kb.onclick = async () => {
+    await postId(); if (POST_T._iflos) await postSaqla();
+    const r = await apiPost("/api/post", { id: POST_T.id, buyruq: bq.value.trim() || "Shu post uchun matn (caption) va xeshteglar yoz" });
+    if (r.id) { POST_T = { ...r, _srv: r }; bq.value = ""; toast("✅ Komilaga yuborildi — matn shu yerga keladi"); tg?.HapticFeedback?.notificationOccurred("success"); varaqYangi(); } else toast(r.xato || "Xato");
+  };
+  const jb = ich.querySelector("#pJoyla"); if (jb) jb.onclick = async () => {
+    await postId(); if (POST_T._iflos) await postSaqla();
+    if (!POST_T.matn?.trim() && !POST_T.fayllar.length) return toast("Post bo'sh");
+    if (POST_T.platforma.includes("ig") && !H.ulangan?.ig) return toast("Instagram ulanmagan — uni o'chiring yoki ulang");
+    const kelajak = POST_T.vaqt > Date.now() / 1000 + 60;
+    if (!jb.dataset.tasdiq) {
+      jb.dataset.tasdiq = 1; jb.classList.add("qizil"); tg?.HapticFeedback?.impactOccurred("medium");
+      jb.textContent = kelajak ? `🕒 Ha, ${new Date(POST_T.vaqt * 1000).toLocaleString("uz", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} da joylansin` : `✅ Ha, hozir joylash: ${POST_T.platforma.map((k) => PL_NOM[k]).join(" + ")}`;
+      setTimeout(() => { if (jb.isConnected) { delete jb.dataset.tasdiq; jb.classList.remove("qizil"); jb.textContent = "📣 Joylash"; } }, 6000); return;
+    }
+    jb.disabled = true; const r = await apiPost("/api/post_joyla", { id: POST_T.id });
+    if (r.id) { POST_T = { ...r, _srv: r }; toast(kelajak ? "🕒 Rejaga qo'yildi" : "📣 Joylanmoqda… natija shu yerda va Telegram'da"); tg?.HapticFeedback?.notificationOccurred("success"); varaqYangi(); setTimeout(yangila, 4000); }
+    else { jb.disabled = false; toast(r.xato || "Xato"); }
+  };
+  const ab = ich.querySelector("#pArxiv"); if (ab) ab.onclick = async () => { await apiPost("/api/post_arxiv", { id: POST_T.id }); toast("Arxivga olindi"); POST_T = null; kartaYop(); yangila(); };
+}
+function kpKarta(i) {
+  tab = "post";
+  const x = (H.plan || [])[i]; if (!x) return; AGENT_CHAT = "ssenariy"; document.getElementById("bmatn").placeholder = "Abdurahmonga yozing…";
+  kartaOch(() => `<div class="karta"><b>🗓 ${esc(x.sana)} · ${esc(x.platforma)} · ${esc(x.format)}</b><div style="font-size:16px;font-weight:700;margin-top:6px">${esc(x.mavzu)}</div></div>
+    <div class="karta"><b>🎬 Ssenariy</b><div style="white-space:pre-wrap;font-size:13.5px;margin-top:6px">${x.ssenariy ? esc(x.ssenariy) : '<span style="color:var(--mut)">Hali yozilmagan</span>'}</div></div>
+    <div class="qatorlar"><button class="tugma" id="kpSs">🎬 ${x.ssenariy ? "Qayta yozsin" : "Ssenariy yozsin"}</button><button class="tugma ikki" id="kpPost">📣 Shundan post</button></div>`);
+  setTimeout(() => {
+    const a = document.getElementById("kpSs"), b = document.getElementById("kpPost");
+    if (a) a.onclick = () => agentgaYubor("ssenariy", `Kontent-plan #${i} (${x.sana}, ${x.format}) "${x.mavzu}" uchun reels ssenariysini yoz`);
+    if (b) b.onclick = () => { POST_PREF = `Mavzu: ${x.mavzu} (${x.format}, ${x.sana})`; postKarta(null); };
+  }, 50);
+}
+function igKarta() {
+  tab = "post";
+  AGENT_CHAT = null;
+  kartaOch(() => `<div class="karta"><b>📸 Instagram'ni ulash</b><div style="font-size:13.5px;line-height:1.55;margin-top:6px">Bir marta, ~5 daqiqa (kompyuterda qulayroq):<br>
+    1) <b>developers.facebook.com</b> → My Apps → <b>Create app</b> → turi: Business<br>
+    2) App ichida <b>Instagram</b> mahsulotini qo'shing → <b>API setup with Instagram login</b><br>
+    3) <b>Generate access tokens</b> → Add account → Instagram akkauntingiz bilan kiring<br>
+    4) Chiqqan tokenni nusxalab, pastga qo'ying</div>
+    <input class="inp" id="igTok" type="password" autocomplete="off" placeholder="Instagram access token">
+    <button class="tugma" id="igYub" style="width:100%;margin-top:8px">Ulash</button>
+    <div style="color:var(--mut);font-size:11.5px;margin-top:6px">Token faqat Mac'da saqlanadi, chatga yozilmaydi. Har 20 kunda o'zi yangilanadi.</div></div>`);
+  setTimeout(() => { const b = document.getElementById("igYub"); if (b) b.onclick = async () => {
+    const t = document.getElementById("igTok").value.trim(); if (!t) return; b.disabled = true; b.textContent = "Tekshirilmoqda…";
+    const r = await apiPost("/api/ig_ulash", { token: t }); b.disabled = false; b.textContent = "Ulash";
+    if (r.ok) { toast("✅ Instagram ulandi: @" + r.username); kartaYop(); tabOch("post"); yangila(); } else toast(r.xato || "Xato");
+  }; }, 50);
+}
 function agentKarta(id) {
   if (id === "jasur") { AGENT_CHAT = null; const o = ODAM.jasur; if (o) ctl.target.lerp(o.g.position, 1); kartaOch(() => jasurPanel()); return; }
   const o = ODAM[id]; if (o) { ctl.target.lerp(o.g.position, 1); }
