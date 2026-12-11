@@ -264,7 +264,7 @@ new GLTFLoader().load("ofis.glb", (g) => {
   ochir.forEach((o) => o.parent.remove(o));
   for (const { m, cs, g: geos } of guruh.values()) {
     const mg = mergeGeometries(geos, false); if (!mg) continue;
-    const mesh = new THREE.Mesh(mg, m); mesh.castShadow = cs; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh);
+    if (m.transparent || m.opacity < 1) { m.depthWrite = false; m.transparent = true; } const mesh = new THREE.Mesh(mg, m); mesh.castShadow = cs && !m.transparent; if (m.transparent) mesh.renderOrder = 2; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh);
     if (/^(shisha|deraza_jasur|ekran|iliq_chiroq|katta_ekran|sar_lamp|ekran_jasur)$/.test(m.name)) NURLI[m.name] = m;
   }
   sun.shadow.needsUpdate = true;
@@ -281,8 +281,10 @@ new GLTFLoader().load("ofis.glb", (g) => {
 
 // ---------- odamchalar ----------
 const ODAM = {};
+const KIYIM = { sardor: "#2f3e55", jasur: "#1f2430", "motion-quruvchi": "#5a6b7d", tanqidchi: "#c9b8a6", "referens-tahlilchi": "#8a9aa8",
+  tekshiruvchi: "#e9e7e2", arxivchi: "#6b5a48", "ui-dizayner": "#9aa7b0", hisobchi: "#3c4a3e", "oddiy-ish": "#b5a089" };
 function odamYasa(id) {
-  const rang = new THREE.Color(XONA_RANG[id]);
+  const rang = new THREE.Color(KIYIM[id] || XONA_RANG[id]);
   const g = new THREE.Group();
   const m = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .7 });
   const tana = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.42, 6, 14), new THREE.MeshStandardMaterial({ color: rang, roughness: .85 })); tana.position.y = 0.72;
@@ -293,7 +295,7 @@ function odamYasa(id) {
   const soch = new THREE.Mesh(new THREE.SphereGeometry(0.178, 18, 14, 0, Math.PI * 2, 0, Math.PI / (AYOL ? 1.7 : 2.1)), m(SOCH[id] || "#2d2420")); soch.position.y = 1.27;
   if (AYOL) { const d = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.22, 3, 8), m(SOCH[id])); d.position.set(0, 1.12, -0.12); g.add(d); }
   if (id === "jasur" || id === "sardor") { const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2.4), m(SOCH[id])); s2.position.set(0, 1.24, 0.02); s2.rotation.x = 0.25; g.add(s2); }
-  const oyoqM = m("#2b2f3a");
+  const oyoqM = m(["tekshiruvchi", "motion-quruvchi"].includes(id) ? "#3d5a80" : "#2a2c31");
   const o1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.3, 3, 6), oyoqM); o1.position.set(-0.09, 0.25, 0);
   const o2 = o1.clone(); o2.position.x = 0.09;
   const q1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.3, 3, 6), m(rang)); q1.position.set(-0.26, 0.78, 0);
@@ -392,7 +394,7 @@ function chizish() {
   document.getElementById("ishChip").textContent = `👷 ${ishlar} ishlayapti`;
   const tc = document.getElementById("tosiqChip");
   tc.style.display = H.tosiqlar?.length ? "flex" : "none"; tc.textContent = `⚠️ To'siq: ${H.tosiqlar?.length || 0}`;
-  if (ekranMat) { ekranMat.emissive = new THREE.Color(H.tosiqlar?.length ? "#e2574c" : "#2a4d8f"); ekranMat.emissiveIntensity = H.tosiqlar?.length ? 1.4 : 0.7; }
+  if (ekranMat) { ekranMat.emissive = new THREE.Color(H.tosiqlar?.length ? "#e2574c" : "#1b2a44"); ekranMat.emissiveIntensity = H.tosiqlar?.length ? 1.4 : 0.5; }
   // loyiha stollari
   const loy = (H.loyihalar || []).slice(0, 6);
   loy.forEach((l, i) => (BAND[l.nom] = i + 1));
