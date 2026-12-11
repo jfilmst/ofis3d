@@ -141,7 +141,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.6</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.7</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -196,7 +196,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "3.6";
+const VERSIYA = "3.7";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -947,22 +947,40 @@ async function oqimBoshla() {
   if (key === mOqimKey) return; mOqimKey = key;
   const hol = document.getElementById("mHol"); hol.textContent = "ulanmoqda…"; hol.style.color = "#aaa";
   mOqimAC?.abort(); const ac = mOqimAC = new AbortController();
+  const H264 = "VideoDecoder" in window && !HASH.get("jpeg");
   try {
-    const r = await fetch(`${API}/api/oqim?raw=1&t=${TOKEN}&en=${en}&fps=15&r=${fr.join(",")}`, { signal: ac.signal, cache: "no-store" });
-    const rd = r.body.getReader(); let buf = new Uint8Array(0), oxirgi = null, chiz = false, n = 0, t0 = performance.now();
+    const r = await fetch(`${API}/api/oqim?raw=1&kod=${H264 ? "h264" : "jpeg"}&t=${TOKEN}&en=${en}&fps=${H264 ? 30 : 15}&r=${fr.join(",")}`, { signal: ac.signal, cache: "no-store" });
+    const rd = r.body.getReader(); let buf = new Uint8Array(0), n = 0, t0 = performance.now();
     const ctx = ks.getContext("2d");
-    const chizish = async () => {   // faqat eng so'nggi kadr chiziladi — kechikish yig'ilmaydi
+    const hisob = () => { n++; if (n % 20 === 0) { hol.textContent = `● jonli · ${(n / ((performance.now() - t0) / 1000)).toFixed(0)} kadr/s${H264 ? " · HD" : ""}`; hol.style.color = "#4ade80"; } };
+    let dek = null, oxirgi = null, chiz = false, ts = 0;
+    if (H264) {
+      dek = new VideoDecoder({
+        output: (f) => { if (ks.width !== f.displayWidth) { ks.width = f.displayWidth; ks.height = f.displayHeight; } ctx.drawImage(f, 0, 0); f.close(); hisob(); },
+        error: (e) => xatoYubor("VideoDecoder: " + e.message),
+      });
+      dek.configure({ codec: "avc1.42E028", optimizeForLatency: true, hardwareAcceleration: "prefer-hardware" });
+      ac.signal.addEventListener("abort", () => { try { dek.close(); } catch (e) {} });
+    }
+    const chizish = async () => {   // JPEG: faqat eng so'nggi kadr chiziladi
       if (chiz || !oxirgi) return; chiz = true; const f = oxirgi; oxirgi = null;
-      try { const bm = await createImageBitmap(new Blob([f], { type: "image/jpeg" })); if (ks.width !== bm.width) { ks.width = bm.width; ks.height = bm.height; } ctx.drawImage(bm, 0, 0); bm.close?.(); n++;
-        if (n % 15 === 0) { hol.textContent = `● jonli · ${(n / ((performance.now() - t0) / 1000)).toFixed(0)} kadr/s`; hol.style.color = "#4ade80"; } } catch (e) {}
+      try { const bm = await createImageBitmap(new Blob([f], { type: "image/jpeg" })); if (ks.width !== bm.width) { ks.width = bm.width; ks.height = bm.height; } ctx.drawImage(bm, 0, 0); bm.close?.(); hisob(); } catch (e) {}
       chiz = false; if (oxirgi) chizish();
     };
     hol.textContent = "● jonli"; hol.style.color = "#4ade80";
     while (true) {
       const { value, done } = await rd.read(); if (done) break;
       const yangi = new Uint8Array(buf.length + value.length); yangi.set(buf); yangi.set(value, buf.length); buf = yangi;
-      while (buf.length >= 4) { const L = (buf[0] << 24 | buf[1] << 16 | buf[2] << 8 | buf[3]) >>> 0; if (buf.length < 4 + L) break; oxirgi = buf.slice(4, 4 + L); buf = buf.slice(4 + L); }
-      chizish();
+      while (buf.length >= 4) {
+        const L = (buf[0] << 24 | buf[1] << 16 | buf[2] << 8 | buf[3]) >>> 0; if (buf.length < 4 + L) break;
+        const p = buf.slice(4, 4 + L); buf = buf.slice(4 + L);
+        if (H264) {
+          if (dek.state !== "configured") continue;
+          if (dek.decodeQueueSize > 6 && p[0] !== 1) continue;   // orqada qolsa — kalit kadrgacha o'tkazib yuboradi
+          dek.decode(new EncodedVideoChunk({ type: p[0] === 1 ? "key" : "delta", timestamp: (ts += 33333), data: p.subarray(1) }));
+        } else oxirgi = p;
+      }
+      if (!H264) chizish();
     }
     throw new Error("tugadi");
   } catch (e) {
