@@ -1,0 +1,15 @@
+{
+ "name": "Montaj fabrikasi — Ofis",
+ "short_name": "Ofis",
+ "display": "standalone",
+ "background_color": "#1d2129",
+ "theme_color": "#1d2129",
+ "icons": [
+  {
+   "src": "ikon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

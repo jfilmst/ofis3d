@@ -2,6 +2,10 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ofis"><meta name="theme-color" content="#1d2129">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Montaj fabrikasi</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -96,7 +100,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.0</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.1</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -130,7 +134,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "2.0";
+const VERSIYA = "2.1";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -139,8 +143,11 @@ try { tg?.setHeaderColor("#EFE9DF"); tg?.setBackgroundColor("#EFE9DF"); tg?.disa
 document.addEventListener("touchmove", (e) => { if (!e.target.closest("#ichi, textarea")) e.preventDefault(); }, { passive: false });
 const INIT = tg?.initData || "";
 const HASH = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1).split("tgWebApp")[0]);
-const KALIT = HASH.get("k") || "";          // snapshot kaliti (faqat bot tugmasida)
-const GIST = HASH.get("g") || "";           // gist id
+// alohida ilova (PWA): havoladagi kalitlar shu qurilmada eslab qolinadi
+["k", "g", "ilova"].forEach((x) => { if (HASH.get(x)) localStorage.setItem("ofis_" + x, HASH.get(x)); });
+const KALIT = HASH.get("k") || localStorage.getItem("ofis_k") || "";   // snapshot kaliti
+const GIST = HASH.get("g") || localStorage.getItem("ofis_g") || "";    // gist id
+const ILOVA_K = localStorage.getItem("ofis_ilova") || "";
 let API = HASH.get("api") || (location.protocol === "https:" && location.hostname.endsWith("trycloudflare.com") ? location.origin : "") || localStorage.getItem("ofis_api") || "";
 const SINOV = HASH.get("sinov") || "";      // mahalliy sinov
 
@@ -413,13 +420,13 @@ const BAND = {}; // loyiha -> stol raqami
 async function apiGet(yol) {
   if (!API) throw new Error("api yo'q");
   const u = API + yol + (SINOV ? (yol.includes("?") ? "&" : "?") + "sinov=" + SINOV : "");
-  const r = await fetch(u, { headers: { "X-Init": INIT }, cache: "no-store" });
+  const r = await fetch(u, { headers: { "X-Init": INIT, "X-Kalit": ILOVA_K }, cache: "no-store" });
   if (!r.ok) throw new Error(r.status);
   return r;
 }
 async function apiPost(yol, d) {
   const u = API + yol + (SINOV ? "?sinov=" + SINOV : "");
-  const r = await fetch(u, { method: "POST", headers: { "X-Init": INIT, "Content-Type": "application/json" }, body: JSON.stringify(d) });
+  const r = await fetch(u, { method: "POST", headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "Content-Type": "application/json" }, body: JSON.stringify(d) });
   return r.json();
 }
 async function snapshot() {
@@ -821,7 +828,7 @@ document.getElementById("mik").onclick = async () => {
     yozuvchi.onstop = async () => {
       st.getTracks().forEach((t) => t.stop()); b.classList.remove("yoz"); b.textContent = "⏳"; yozuvchi = null;
       try {
-        const r = await fetch(API + "/api/ovoz" + (SINOV ? "?sinov=" + SINOV : ""), { method: "POST", headers: { "X-Init": INIT, "Content-Type": tur }, body: new Blob(bo, { type: tur }) });
+        const r = await fetch(API + "/api/ovoz" + (SINOV ? "?sinov=" + SINOV : ""), { method: "POST", headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "Content-Type": tur }, body: new Blob(bo, { type: tur }) });
         const d = await r.json(); const t = document.getElementById("bmatn");
         if (d.matn) { t.value = (t.value ? t.value + " " : "") + d.matn; t.focus(); toast("🎤 Tekshirib, ➤ bosing"); } else toast("Tushunilmadi: " + (d.xato || ""));
       } catch (e) { toast("Ovoz yuborilmadi"); }
@@ -845,5 +852,6 @@ document.getElementById("byubor").onclick = () => buyruqYubor(document.getElemen
 document.getElementById("tosiqChip").onclick = () => { ochiqKarta = null; tabOch("tosiq"); };
 renderer.domElement.addEventListener("pointerdown", () => { if (innerWidth < 820 && !varaq.classList.contains("yigiq") && !ochiqKarta) panelYop(); });
 </script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
