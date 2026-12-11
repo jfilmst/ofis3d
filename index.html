@@ -356,7 +356,7 @@ async function snapshot() {
   const j = await r.json();
   const b64 = j.files["h.txt"].content.trim();
   const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  const k = Uint8Array.from(atob(KALIT.replace(/-/g, "+").replace(/_/g, "/") + "==".slice((KALIT.length + 2) % 4 ? 0 : 2)), (c) => c.charCodeAt(0));
+  const kb = KALIT.replace(/-/g, "+").replace(/_/g, "/"); const k = Uint8Array.from(atob(kb + "=".repeat((4 - kb.length % 4) % 4)), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("raw", k, "AES-GCM", false, ["decrypt"]);
   const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12));
   return JSON.parse(new TextDecoder().decode(dec));
