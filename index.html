@@ -119,7 +119,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.9</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.0</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -175,7 +175,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "2.9";
+const VERSIYA = "3.0";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -900,39 +900,37 @@ setInterval(async () => {
 }, 60000);
 // ---------- masofaviy boshqaruv ----------
 let MASOF = false, mUrl = null, mOng = false, mZum = 1, mBand = false;
-let mSon = 0, mKesUrl = null;
+let mOqimKey = "";
+// asos: butun ekranning yengil surati (joylashuv uchun, har 5 s)
 async function mKadr() {
   if (!MASOF || mBand) return; mBand = true;
-  const o = document.getElementById("mOyna"), im = document.getElementById("mImg"), ks = document.getElementById("mKes");
-  const dpr = Math.min(devicePixelRatio, 2.5);
+  const o = document.getElementById("mOyna"), im = document.getElementById("mImg");
   try {
-    const t0 = Date.now();
-    if (mZum <= 1.05 || !im.naturalWidth || mSon % 5 === 0) {
-      // butun ekran: kattalashtirilmagan bo'lsa telefon kengligida, aks holda yengil fon
-      const en = mZum <= 1.05 ? Math.round(o.clientWidth * dpr) : 900;
-      const b = await (await apiGet(`/api/ekran?en=${Math.max(700, en)}&s=${mZum <= 1.05 ? 72 : 50}`)).blob();
-      const u = URL.createObjectURL(b); im.src = u; if (mUrl) URL.revokeObjectURL(mUrl); mUrl = u;
-      if (mZum <= 1.05) ks.style.display = "none";
-    }
-    if (mZum > 1.05 && im.clientWidth) {
-      // faqat ko'rinayotgan qism — tiniq va kichik
-      const W = im.clientWidth, H = im.clientHeight;
-      const fr = [o.scrollLeft / W, o.scrollTop / H, Math.min(1, o.clientWidth / W), Math.min(1, o.clientHeight / H)].map((v) => Math.max(0, v));
-      const b = await (await apiGet(`/api/ekran?r=${fr.map((v) => v.toFixed(4)).join(",")}&en=${Math.round(o.clientWidth * dpr)}&s=72`)).blob();
-      const u = URL.createObjectURL(b); ks.onload = () => { const W2 = im.clientWidth, H2 = im.clientHeight;
-        ks.style.cssText = `display:block;left:${fr[0] * W2}px;top:${fr[1] * H2}px;width:${fr[2] * W2}px;height:${fr[3] * H2}px`; };
-      ks.src = u; if (mKesUrl) URL.revokeObjectURL(mKesUrl); mKesUrl = u;
-    }
-    mSon++;
-    document.getElementById("mHol").textContent = "jonli · " + (Date.now() - t0) + " ms";
+    const b = await (await apiGet(`/api/ekran?en=900&s=50`)).blob();
+    const u = URL.createObjectURL(b); im.onload = () => oqimBoshla(); im.src = u; if (mUrl) URL.revokeObjectURL(mUrl); mUrl = u;
   } catch (e) { document.getElementById("mHol").textContent = String(e.message) === "500" ? "⚠️ Mac'da ekran ruxsati kerak" : "ulanish yo'q"; }
-  mBand = false; if (MASOF) setTimeout(mKadr, 350);
+  mBand = false; clearTimeout(window._mk); if (MASOF) window._mk = setTimeout(mKadr, 5000);
+}
+// jonli oqim (MJPEG ~10 kadr/s): faqat ko'rinayotgan qism, tiniq
+async function oqimBoshla() {
+  if (!MASOF) return;
+  const o = document.getElementById("mOyna"), im = document.getElementById("mImg"), ks = document.getElementById("mKes");
+  if (!im.clientWidth) return;
+  if (!TOKEN) { try { TOKEN = (await (await apiGet("/api/token")).json()).t; } catch (e) { return; } }
+  const W = im.clientWidth, H = im.clientHeight, dpr = Math.min(devicePixelRatio, 2.5);
+  const fr = [o.scrollLeft / W, o.scrollTop / H, Math.min(1, o.clientWidth / W), Math.min(1, o.clientHeight / H)].map((v) => Math.max(0, +v.toFixed(4)));
+  const en = Math.min(1600, Math.round(o.clientWidth * dpr));
+  const key = fr.join(",") + "|" + en;
+  ks.style.cssText = `display:block;left:${fr[0] * W}px;top:${fr[1] * H}px;width:${fr[2] * W}px;height:${fr[3] * H}px`;
+  if (key === mOqimKey) return; mOqimKey = key;
+  ks.src = `${API}/api/oqim?t=${TOKEN}&en=${en}&fps=10&r=${fr.join(",")}`;
+  document.getElementById("mHol").textContent = "● jonli oqim";
 }
 function masofOch() {
   if (!onlayn) return toast("Mac o'chiq");
-  MASOF = true; document.getElementById("masof").style.display = "flex"; mKadr(); if (innerWidth < 820 && mZum === 1) setTimeout(() => zumQoy(2, 0, 0), 300);
+  MASOF = true; document.getElementById("masof").style.display = "flex"; mKadr(); if (innerWidth < 820 && mZum === 1) setTimeout(() => { zumQoy(2, 0, 0); oqimBoshla(); }, 400);
 }
-document.getElementById("mYop").onclick = () => { MASOF = false; document.getElementById("masof").style.display = "none"; };
+document.getElementById("mYop").onclick = () => { MASOF = false; mOqimKey = ""; const ks = document.getElementById("mKes"); ks.removeAttribute("src"); ks.style.display = "none"; clearTimeout(window._mk); document.getElementById("masof").style.display = "none"; };
 function zumQoy(z, cx, cy) {
   const o = document.getElementById("mOyna"), im = document.getElementById("mImg");
   z = Math.max(1, Math.min(4, z)); const r = o.getBoundingClientRect();
@@ -942,17 +940,17 @@ function zumQoy(z, cx, cy) {
   o.scrollLeft = fx * im.clientWidth - cx; o.scrollTop = fy * im.clientHeight - cy;
   document.getElementById("mZum").textContent = z.toFixed(z % 1 ? 1 : 0) + "×";
 }
-document.getElementById("mZum").onclick = () => zumQoy(mZum < 1.5 ? 2 : mZum < 2.5 ? 3 : 1);
+document.getElementById("mZum").onclick = () => { zumQoy(mZum < 1.5 ? 2 : mZum < 2.5 ? 3 : 1); setTimeout(oqimBoshla, 100); };
 // ikki barmoq bilan kattalashtirish (pinch)
 let pinch = null;
 const oyna = document.getElementById("mOyna");
 oyna.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { const [a, b] = e.touches; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: mZum }; } }, { passive: true });
 oyna.addEventListener("touchmove", (e) => { if (pinch && e.touches.length === 2) { e.preventDefault(); const [a, b] = e.touches; const r = oyna.getBoundingClientRect();
   zumQoy(pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); } }, { passive: false });
-let mSurT; oyna.addEventListener("scroll", () => { clearTimeout(mSurT); mSurT = setTimeout(mKadr, 120); }, { passive: true });
-oyna.addEventListener("touchend", () => { if (pinch) { pinch = null; mOxirgi = 0; setTimeout(mKadr, 50); } }, { passive: true });
+let mSurT; oyna.addEventListener("scroll", () => { clearTimeout(mSurT); mSurT = setTimeout(oqimBoshla, 250); }, { passive: true });
+oyna.addEventListener("touchend", () => { if (pinch) { pinch = null; mOxirgi = 0; setTimeout(oqimBoshla, 100); } }, { passive: true });
 document.getElementById("mOng").onclick = (e) => { mOng = !mOng; e.target.classList.toggle("on", mOng); };
-const mYubor = async (yol, d) => { tg?.HapticFeedback?.impactOccurred("light"); const r = await apiPost(yol, d); if (!r.ok) toast("⚠️ " + (r.xato || "bajarilmadi").slice(0, 80)); setTimeout(mKadr, 250); };
+const mYubor = async (yol, d) => { tg?.HapticFeedback?.impactOccurred("light"); const r = await apiPost(yol, d); if (!r.ok) toast("⚠️ " + (r.xato || "bajarilmadi").slice(0, 80)); };
 let mOxirgi = 0;
 document.getElementById("mImg").addEventListener("click", (e) => {
   const im = e.currentTarget, b = im.getBoundingClientRect();
