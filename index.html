@@ -119,7 +119,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.5</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v2.6</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -155,6 +155,10 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
   </div>
   <div id="mYozQ" style="display:none"><input id="mYozM" placeholder="Matn → Mac'ga yoziladi"><button id="mYozB">Yoz</button></div>
 </div>
+<div id="kutish" style="display:none;position:fixed;inset:0;z-index:21;background:#1d2129;color:#fff;padding:calc(env(safe-area-inset-top) + 60px) 24px;font-size:15px;line-height:1.5">
+  <div style="font-size:54px">🔐</div><h2 style="margin:10px 0">Qurilma ruxsat kutmoqda</h2>
+  <div style="opacity:.8">Xavfsizlik uchun har yangi qurilmani faqat siz tasdiqlaysiz.<br><br>Telegram → «🏢 Ofis» → 🖥 Mac → <b>Qurilmalar</b> → «Ruxsat» ni bosing.<br><br>Shundan keyin bu oyna o'zi yopiladi.</div>
+</div>
 <div id="ulash" style="display:none;position:fixed;inset:0;z-index:20;background:#1d2129;color:#fff;padding:calc(env(safe-area-inset-top) + 40px) 24px 24px;font-size:15px">
   <img src="ikon.png" style="width:84px;border-radius:20px"><h2 style="margin:16px 0 8px">Ofisga ulash</h2>
   <div style="opacity:.75;line-height:1.45">Telegram'dagi «🔐 Ofis — alohida ilova havolasi» xabaridagi havolani nusxalab, shu yerga qo'ying. Bir marta kerak, keyin eslab qoladi.</div>
@@ -171,7 +175,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "2.5";
+const VERSIYA = "2.6";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -185,6 +189,8 @@ const HASH = new URLSearchParams(location.search.slice(1) + "&" + location.hash.
 const KALIT = HASH.get("k") || localStorage.getItem("ofis_k") || "";   // snapshot kaliti
 const GIST = HASH.get("g") || localStorage.getItem("ofis_g") || "";    // gist id
 const ILOVA_K = localStorage.getItem("ofis_ilova") || "";
+let QURILMA = localStorage.getItem("ofis_qurilma");
+if (!QURILMA) { QURILMA = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("ofis_qurilma", QURILMA); }
 // alohida ilova (iPhone ekrandagi ikon) — havoladagi kalitlar yo'qolgan bo'lsa, bir marta joylatamiz
 if (!INIT && !ILOVA_K && !KALIT && !HASH.get("sinov") && !HASH.get("api")) {
   document.getElementById("ulash").style.display = "block";
@@ -468,13 +474,14 @@ const BAND = {}; // loyiha -> stol raqami
 async function apiGet(yol) {
   if (!API) throw new Error("api yo'q");
   const u = API + yol + (SINOV ? (yol.includes("?") ? "&" : "?") + "sinov=" + SINOV : "");
-  const r = await fetch(u, { headers: { "X-Init": INIT, "X-Kalit": ILOVA_K }, cache: "no-store" });
+  const r = await fetch(u, { headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "X-Qurilma": QURILMA }, cache: "no-store" });
+  if (r.status === 403 && ILOVA_K && !INIT) { try { const j = await r.clone().json(); if (j.xato === "qurilma-kutish") kutishKor(); } catch (e) {} }
   if (!r.ok) throw new Error(r.status);
   return r;
 }
 async function apiPost(yol, d) {
   const u = API + yol + (SINOV ? "?sinov=" + SINOV : "");
-  const r = await fetch(u, { method: "POST", headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "Content-Type": "application/json" }, body: JSON.stringify(d) });
+  const r = await fetch(u, { method: "POST", headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "X-Qurilma": QURILMA, "Content-Type": "application/json" }, body: JSON.stringify(d) });
   return r.json();
 }
 async function snapshot() {
@@ -744,8 +751,17 @@ function varaqChiz() {
       <div class="karta"><b>Dasturlar</b>${Object.entries(ap).map(([k, v]) => `<div class="tl"><span>${v ? "🟢" : "⚪️"}</span>${esc(k)} ${v ? "ochiq" : "yopiq"}</div>`).join("")}
       <div class="tl"><span>${rn.faol ? "🟢" : "⚪️"}</span>Render ${rn.faol ? (rn.nom || "") + " " + (rn.foiz ?? "…") + "%" : "yo'q"}</div></div>
       <button class="tugma" id="masofOch" style="width:100%;margin:6px 0 4px;padding:14px">🖱 Mac ekranini boshqarish</button>
+      ${INIT || SINOV ? `<div class="karta"><b>🔐 Qurilmalar</b><div style="color:var(--mut);font-size:12px">Alohida ilova faqat siz ruxsat bergan qurilmada ishlaydi</div>
+        ${Object.entries(QUR?.kutish || {}).map(([id, q]) => `<div class="karta qizil" style="margin:8px 0"><b>Yangi so'rov</b><div style="font-size:12px">${esc(q.ua.slice(0, 80))}<br>IP: ${esc(q.ip)} · ${vaqtOldin(q.t)}</div>
+          <div class="qatorlar" style="margin-top:8px"><button class="tugma" data-qr="${id}">✅ Ruxsat</button><button class="tugma ikki" data-qd="${id}">Rad</button></div></div>`).join("")}
+        ${Object.entries(QUR?.qurilmalar || {}).map(([id, q]) => `<div class="tl"><span>📱</span><div style="flex:1">${esc(/iPhone/.test(q.ua) ? "iPhone" : /Mac/.test(q.ua) ? "Mac" : q.nom)} · ${esc(q.ip)}</div><button class="tugma ikki" style="padding:4px 10px" data-qo="${id}">O'chir</button></div>`).join("") || '<div class="bosh" style="padding:8px">Hali qurilma yo\'q</div>'}</div>` : ""}
       <div class="qatorlar"><button class="tugma ikki" data-cmd="Tizim holatini tekshir (tizim_holati.py) va muammo bo'lsa tuzat">🩺 To'liq tekshiruv</button><button class="tugma ikki" data-cmd="Keshlarni tozala va qancha joy bo'shaganini ayt">🧹 Keshni tozala</button></div>`);
     bogla(); const mo = document.getElementById("masofOch"); if (mo) mo.onclick = masofOch;
+    if ((INIT || SINOV) && (!QUR || Date.now() - (QUR._t || 0) > 10000)) { QUR = { ...(QUR || {}), _t: Date.now() }; qurilmaYukla(); }
+    const qa = async (id, amal) => { tg?.HapticFeedback?.notificationOccurred(amal === "ruxsat" ? "success" : "warning"); await apiPost("/api/qurilma", { id, amal }); toast(amal === "ruxsat" ? "✅ Ruxsat berildi" : "O'chirildi"); qurilmaYukla(); };
+    ich.querySelectorAll("[data-qr]").forEach((b) => (b.onclick = () => qa(b.dataset.qr, "ruxsat")));
+    ich.querySelectorAll("[data-qd]").forEach((b) => (b.onclick = () => qa(b.dataset.qd, "rad")));
+    ich.querySelectorAll("[data-qo]").forEach((b) => (b.onclick = () => qa(b.dataset.qo, "ochir")));
   } else if (tab === "terminal") {
     if (!onlayn) { yoz(ich, `<div class="bosh">Terminal faqat Mac yoqiq bo'lganda</div>`); return; }
     const x = TERM || [];
@@ -919,6 +935,9 @@ document.getElementById("mKlav").onclick = () => { const q = document.getElement
 document.getElementById("mYozB").onclick = () => { const m = document.getElementById("mYozM"); if (m.value) { mYubor("/api/klav", { matn: m.value }); m.value = ""; } };
 // to'siq kartasidan ham to'g'ridan-to'g'ri ekranga o'tish
 window.masofOch = masofOch;
+function kutishKor() { document.getElementById("kutish").style.display = "block"; clearTimeout(window._kt); window._kt = setTimeout(() => location.reload(), 8000); }
+let QUR = null;
+async function qurilmaYukla() { try { QUR = await (await apiGet("/api/qurilmalar")).json(); if (tab === "mac") { document.getElementById("ichi")._h = null; varaqChiz(); } } catch (e) {} }
 let yozuvchi = null;
 document.getElementById("mik").onclick = async () => {
   const b = document.getElementById("mik");
@@ -932,7 +951,7 @@ document.getElementById("mik").onclick = async () => {
     yozuvchi.onstop = async () => {
       st.getTracks().forEach((t) => t.stop()); b.classList.remove("yoz"); b.textContent = "⏳"; yozuvchi = null;
       try {
-        const r = await fetch(API + "/api/ovoz" + (SINOV ? "?sinov=" + SINOV : ""), { method: "POST", headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "Content-Type": tur }, body: new Blob(bo, { type: tur }) });
+        const r = await fetch(API + "/api/ovoz" + (SINOV ? "?sinov=" + SINOV : ""), { method: "POST", headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "X-Qurilma": QURILMA, "Content-Type": tur }, body: new Blob(bo, { type: tur }) });
         const d = await r.json(); const t = document.getElementById("bmatn");
         if (d.matn) { t.value = (t.value ? t.value + " " : "") + d.matn; t.focus(); toast("🎤 Tekshirib, ➤ bosing"); } else toast("Tushunilmadi: " + (d.xato || ""));
       } catch (e) { toast("Ovoz yuborilmadi"); }
