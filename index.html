@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
 #yorliqlar{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 /* tepa */
 #tepa{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center;z-index:5}
-.chip{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-radius:14px;padding:7px 11px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;gap:6px;align-items:center}
+.chip{color:#1d2129;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-radius:14px;padding:7px 11px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;gap:6px;align-items:center}
 .chip .d{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .chip.off .d{background:#b0b4bd}
 #tosiqChip{background:var(--red);color:#fff;display:none;cursor:pointer;animation:puls 1.4s infinite}
@@ -78,7 +78,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
   <div class="chip" id="tosiqChip">⚠️ To'siq</div>
 </div>
-<div id="boshq"><button data-b="chap" title="Chapga">↺</button><button data-b="ong" title="O'ngga">↻</button><button data-b="yaqin" title="Yaqin">＋</button><button data-b="uzoq" title="Uzoq">－</button><button data-b="markaz" title="Markaz">⌂</button></div>
+<div id="boshq"><button data-b="chap" title="Chapga">↺</button><button data-b="ong" title="O'ngga">↻</button><button data-b="yaqin" title="Yaqin">＋</button><button data-b="uzoq" title="Uzoq">－</button><button data-b="markaz" title="Markaz">⌂</button><button id="ktBtn" title="Kun/tun">☀️</button></div>
 <div id="varaq" class="yigiq">
   <div id="tutqich"><b></b></div>
   <div id="tablar">
@@ -98,6 +98,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 try { tg?.setHeaderColor("#EFE9DF"); tg?.setBackgroundColor("#EFE9DF"); tg?.disableVerticalSwipes?.(); } catch (e) {}
@@ -111,7 +112,7 @@ const SINOV = HASH.get("sinov") || "";      // mahalliy sinov
 // ---------- 3D ----------
 const el = document.getElementById("sahna");
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -142,7 +143,9 @@ renderer.domElement.addEventListener("wheel", (e) => {
   else aylan(-e.deltaX * 0.004, -e.deltaY * 0.003, 1);
 }, { passive: false });
 let animAylan = null;
-document.querySelectorAll("#boshq button").forEach((b) => b.onclick = () => {
+document.getElementById("ktBtn").onclick = (e) => { e.stopPropagation();
+  const t = ["kun", "kech", "tun", null]; qolda = t[(t.indexOf(qolda) + 1) % t.length]; kunTun(true); toast(qolda ? "Rejim: " + qolda : "Avto (Toshkent vaqti)"); };
+document.querySelectorAll("#boshq button[data-b]").forEach((b) => b.onclick = () => {
   const k = b.dataset.b;
   const qadam = { chap: [0.5, 0, 1], ong: [-0.5, 0, 1], yaqin: [0, 0, 0.75], uzoq: [0, 0, 1.33] }[k];
   if (k === "markaz") { animAylan = { tgt: new THREE.Vector3(2.5, 0, 0.5), pos: new THREE.Vector3(24, 30, 30), n: 0 }; return; }
@@ -156,13 +159,40 @@ addEventListener("keydown", (e) => {
 });
 const pm = new THREE.PMREMGenerator(renderer);
 scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
-scene.add(new THREE.HemisphereLight("#fff8ee", "#cbb79a", 0.9));
+const hemi = new THREE.HemisphereLight("#fff8ee", "#cbb79a", 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight("#ffe9cf", 2.6);
-sun.position.set(12, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4;
+sun.position.set(12, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.autoUpdate = false; sun.shadow.radius = 4;
 Object.assign(sun.shadow.camera, { left: -18, right: 20, top: 16, bottom: -16, near: 1, far: 70 });
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
 scene.add(sun);
 
+let rejim = null, qolda = null;
+function soatToshkent() { return +new Date().toLocaleString("en-US", { timeZone: "Asia/Tashkent", hour: "numeric", hour12: false }) % 24; }
+function kunTun(majbur) {
+  const h = soatToshkent();
+  const r = qolda || (h >= 7 && h < 17 ? "kun" : h >= 17 && h < 19 ? "kech" : h >= 5 && h < 7 ? "tong" : "tun");
+  if (r === rejim && !majbur) return; rejim = r;
+  const P = {
+    kun:  { bg: "#EFE9DF", sun: "#fff1dc", si: 2.6, hemi: 0.9, env: 0.55, sp: [12, 22, 8], win: 0.4, scr: 1.0, lamp: 0, exp: 1.05 },
+    tong: { bg: "#E9D9CF", sun: "#ffc9a3", si: 1.6, hemi: 0.6, env: 0.4, sp: [22, 8, 6], win: 0.6, scr: 1.2, lamp: 2, exp: 1.0 },
+    kech: { bg: "#E4C9AE", sun: "#ffad6b", si: 1.9, hemi: 0.55, env: 0.35, sp: [-20, 9, 4], win: 1.0, scr: 1.4, lamp: 5, exp: 1.0 },
+    tun:  { bg: "#1B2233", sun: "#9db4ff", si: 0.45, hemi: 0.22, env: 0.12, sp: [-8, 20, -10], win: 2.2, scr: 2.2, lamp: 9, exp: 1.15 },
+  }[r];
+  scene.background = new THREE.Color(P.bg);
+  sun.color.set(P.sun); sun.intensity = P.si; sun.position.set(...P.sp); sun.shadow.needsUpdate = true;
+  hemi.intensity = P.hemi; hemi.color.set(r === "tun" ? "#5a6a9a" : "#fff8ee"); hemi.groundColor.set(r === "tun" ? "#2a2633" : "#cbb79a");
+  scene.environmentIntensity = P.env; renderer.toneMappingExposure = P.exp;
+  if (NURLI.shisha) { NURLI.shisha.emissive = new THREE.Color(r === "tun" ? "#ffd58a" : "#cfe3f2"); NURLI.shisha.emissiveIntensity = r === "tun" ? 0.9 : 0.25; }
+  if (NURLI.deraza_jasur) NURLI.deraza_jasur.emissiveIntensity = r === "tun" ? 0.25 : P.win;
+  ["ekran", "ekran_jasur"].forEach((k) => NURLI[k] && (NURLI[k].emissiveIntensity = P.scr));
+  ["iliq_chiroq", "sar_lamp"].forEach((k) => NURLI[k] && (NURLI[k].emissiveIntensity = r === "kun" ? 1.5 : 7));
+  CHIROQLAR.forEach((l) => (l.intensity = P.lamp));
+  document.getElementById("ktBtn").textContent = r === "tun" ? "🌙" : r === "kech" ? "🌇" : r === "tong" ? "🌅" : "☀️";
+  document.documentElement.style.setProperty("--bg", P.bg);
+  try { tg?.setHeaderColor(P.bg); tg?.setBackgroundColor(P.bg); } catch (e) {}
+}
+const CHIROQLAR = [];
+setInterval(() => kunTun(false), 60000);
 function moslash() {
   renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   camera.fov = innerWidth < innerHeight ? 34 : 26; camera.updateProjectionMatrix();
@@ -171,6 +201,7 @@ addEventListener("resize", moslash); moslash();
 
 const NUQTA = {};   // nom -> Vector3
 const EKRANLAR = {}; // xona id -> ekran meshlari
+const NURLI = {};    // nur chiqaradigan materiallar (kun/tun)
 const MONITOR = {};  // xona id -> {canvas, tex, matn}
 function monitorYasa() {
   for (const [id, roy] of Object.entries(EKRANLAR)) {
@@ -221,10 +252,30 @@ new GLTFLoader().load("ofis.glb", (g) => {
     }
   });
   scene.add(g.scene);
-  if (NUQTA.CHIROQ_jasur) { const l = new THREE.PointLight("#ffb860", 6, 5, 1.6); l.position.copy(NUQTA.CHIROQ_jasur); scene.add(l); }
+  g.scene.updateMatrixWorld(true);
+  monitorYasa();
+  // statik bo'laklarni material bo'yicha birlashtirish (800+ chizish -> ~40)
+  const guruh = new Map(); const ochir = [];
+  g.scene.traverse((o) => { if (!o.isMesh) return; const k = o.material.uuid + (o.castShadow ? "s" : "");
+    const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    for (const a of Object.keys(geo.attributes)) if (a !== "position" && a !== "normal") geo.deleteAttribute(a);
+    if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
+    if (!guruh.has(k)) guruh.set(k, { m: o.material, cs: o.castShadow, g: [] }); guruh.get(k).g.push(geo); ochir.push(o); });
+  ochir.forEach((o) => o.parent.remove(o));
+  for (const { m, cs, g: geos } of guruh.values()) {
+    const mg = mergeGeometries(geos, false); if (!mg) continue;
+    const mesh = new THREE.Mesh(mg, m); mesh.castShadow = cs; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh);
+    if (/^(shisha|deraza_jasur|ekran|iliq_chiroq|katta_ekran|sar_lamp|ekran_jasur)$/.test(m.name)) NURLI[m.name] = m;
+  }
+  sun.shadow.needsUpdate = true;
+  kunTun(true);
+  // tungi chiroqlar (soyasiz, arzon): Jasur stoli + 4 ta shift chirog'i
+  const qoy = (p, rang, d) => { const l = new THREE.PointLight(rang, 0, d, 1.6); l.position.copy(p); scene.add(l); CHIROQLAR.push(l); };
+  if (NUQTA.CHIROQ_jasur) qoy(NUQTA.CHIROQ_jasur, "#ffb860", 5);
+  [[-5, 2.4, -4.5], [3, 2.4, -4.5], [-2, 2.4, 1], [4, 2.4, 2], [12.6, 2.4, -4.6]].forEach((p) => qoy(new THREE.Vector3(...p), "#ffd9a0", 9));
+  kunTun(true);
   document.getElementById("yuklash").remove();
   odamlarniYarat();
-  monitorYasa();
   yangila();
 }, undefined, (e) => { document.getElementById("yuklash").textContent = "Model yuklanmadi"; });
 
@@ -437,7 +488,7 @@ function kadr() {
   const joylar = [];
   Object.values(ODAM).sort((a, b) => (b.holat === "ishlayapti") - (a.holat === "ishlayapti") || a._y - b._y).forEach((o) => {
     const el = o.pf; el.classList.toggle("ixcham", uzoq && o.holat !== "ishlayapti");
-    const w = el.offsetWidth || 70, h = 22; let y = o._y;
+    if (!o._w || o._wm !== el.textContent) { o._w = el.offsetWidth || 70; o._wm = el.textContent; } const w = o._w, h = 22; let y = o._y;
     for (let k = 0; k < 6; k++) {
       const t = joylar.find((r) => Math.abs(r.x - o._x) < (r.w + w) / 2 + 2 && Math.abs(r.y - y) < h);
       if (!t) break; y = t.y - h - 1;
