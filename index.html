@@ -164,7 +164,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.10</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.11</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -220,7 +220,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "3.10";
+const VERSIYA = "3.11";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -798,7 +798,7 @@ function varaqChiz() {
     const U = H.ulangan || {}, PS = H.postlar || [], PL = H.plan || [], bugun = new Date().toISOString().slice(0, 10);
     yoz(ich, `<button class="tugma" id="pYangi" style="width:100%;padding:14px;margin:2px 0 8px">＋ Yangi post yoki reels</button>
       <div class="karta"><b>🔗 Ulanishlar</b><div class="tl"><span>${U.tg ? "✅" : "⚪️"}</span>Telegram kanal: <b>${esc(U.tg || "ulanmagan")}</b></div>
-        <div class="tl"><span>${U.ig ? "✅" : "⚪️"}</span><div style="flex:1">Instagram: <b>${U.ig ? "@" + esc(U.ig) : "ulanmagan"}</b></div><button class="tugma ikki" id="igUlash" style="padding:6px 12px">${U.ig ? "Qayta ulash" : "Ulash"}</button></div></div>
+        <div class="tl"><span>${U.ig ? "✅" : "⚪️"}</span><div style="flex:1">Instagram: <b>${U.ig ? ((U.ig_akk || []).length > 1 ? U.ig_akk.map((a) => "@" + esc(a.username)).join(", ") : "@" + esc(U.ig)) : "ulanmagan"}</b></div><button class="tugma ikki" id="igUlash" style="padding:6px 12px">${U.ig ? "Qayta ulash" : "Ulash"}</button></div></div>
       <div class="karta"><b>📣 Postlar · Komila</b>${PS.length ? PS.map((p) => { const h = POST_HOL[p.holat] || [p.holat, "#999"]; return `<div class="qator" data-p="${p.id}"><div class="av" style="background:${h[1]}">${p.fayllar.some((f) => f.tur === "video") ? "🎬" : p.fayllar.length ? "🖼" : "📝"}</div>
         <div class="t"><b>${esc((p.matn || p.buyruq || "Matn hali yo'q").split("\n")[0].slice(0, 46))}</b><span>${p.platforma.map((k) => PL_NOM[k]).join(" + ")} · ${p.fayllar.length} fayl · ${p.holat === "rejada" ? "🕒 " + new Date(p.vaqt * 1000).toLocaleString("uz", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : vaqtOldin(p.joylandi || p.t)}</span></div>
         <span class="tag" style="background:${h[1]};color:#fff">${h[0]}</span></div>`; }).join("") : '<div class="bosh">Hali post yo\'q. «＋ Yangi post» ni bosing, albomdan rasm yoki video tanlang.</div>'}</div>
@@ -949,6 +949,7 @@ function postKartaH() {
   return `<div class="karta"><div style="display:flex;justify-content:space-between;align-items:center"><b>📣 ${p.id ? "Post " + p.id : "Yangi post"}</b><span class="tag" style="background:${h[1]};color:#fff">${h[0]}</span></div>
     <div class="pgrid">${fl}${qulf ? "" : `<button class="pqosh" id="pAlbom">＋<small>Albomdan</small></button>`}</div>
     <div id="pYuk" style="display:none;margin-top:8px;font-weight:600"></div><input type="file" id="pFayl" accept="image/*,video/*" multiple hidden>
+    ${p.platforma.includes("ig") && (U.ig_akk || []).length > 1 ? `<div style="font-size:12.5px;margin-top:10px;color:var(--mut)">Instagram akkaunt:</div><div class="qatorlar" style="margin-top:4px">${U.ig_akk.map((a) => `<button class="chip ${(p.ig_akk || U.ig_akk[0].id) === a.id ? "on" : ""}" data-ia="${a.id}" ${qulf ? "disabled" : ""}>@${esc(a.username)}</button>`).join("")}</div>` : ""}
     <div class="qatorlar" style="margin-top:10px">${["tg", "ig"].map((k) => `<button class="chip ${p.platforma.includes(k) ? "on" : ""}" data-pl="${k}" ${qulf ? "disabled" : ""}>${k === "tg" ? "✈️" : "📸"} ${PL_NOM[k]}${k === "ig" && !U.ig ? " · ulanmagan" : ""}</button>`).join("")}</div></div>
    <div class="karta"><b>✍️ Komilaga topshiriq</b><div style="color:var(--mut);font-size:12px">Qanday post kerak: mavzu, ohang, xeshteg, chaqiriq</div>
     <textarea class="inp" id="pBuyruq" rows="2" placeholder="Masalan: shu reels uchun qisqa, qiziqarli caption, oxirida obuna chaqirig'i"></textarea>
@@ -976,6 +977,7 @@ function postBogla() {
     if (!st.size) return toast("Kamida bitta platforma"); if (k === "ig" && st.has("ig") && !H.ulangan?.ig) toast("Instagram hali ulanmagan — Post bo'limida «Ulash»");
     POST_T.platforma = [...st]; await postSaqla(); varaqYangi();
   }));
+  ich.querySelectorAll("[data-ia]").forEach((b) => (b.onclick = async () => { await postId(); const r = await apiPost("/api/post", { id: POST_T.id, ig_akk: b.dataset.ia }); if (r.id) { POST_T = { ...r, _srv: r, matn: POST_T._iflos ? POST_T.matn : r.matn, _iflos: POST_T._iflos }; varaqYangi(); } }));
   const fi = ich.querySelector("#pFayl"), al = ich.querySelector("#pAlbom"); if (al) al.onclick = () => fi.click();
   fi.onchange = async () => {
     const fs = [...fi.files]; if (!fs.length) return; await postId(); const y = ich.querySelector("#pYuk"); y.style.display = "block";
