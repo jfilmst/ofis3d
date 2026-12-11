@@ -164,7 +164,7 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 <body>
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.9</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.10</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -220,7 +220,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "3.9";
+const VERSIYA = "3.10";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -768,8 +768,9 @@ function varaqChiz() {
   ich._oxirgi = null;
   if (tab === "chat") {
     const SC = CHAT.filter((x) => (x.agent || "sardor") === "sardor");
-    yoz(ich, SC.length ? SC.map((x) => `<div class="xabar ${x.kim === "ilova" ? "men" : "u"}">${esc(x.matn)}<small>${x.kim === "ilova" ? "siz" : "Sardor"} · ${new Date(x.t * 1000).toLocaleTimeString("uz", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") : `<div class="bosh">Sardor bilan umumiy chat. Agent bilan alohida gaplashish uchun uni bosing.</div>`);
-    ich.scrollTop = ich.scrollHeight; return;
+    const pastda = ich.scrollHeight - ich.scrollTop - ich.clientHeight < 80;   // o'qiyotgan bo'lsa pastga sakratmaymiz
+    const ozgardi = yoz(ich, SC.length ? SC.map((x) => `<div class="xabar ${x.kim === "ilova" ? "men" : "u"}">${esc(x.matn)}<small>${x.kim === "ilova" ? "siz" : "Sardor"} · ${new Date(x.t * 1000).toLocaleTimeString("uz", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") : `<div class="bosh">Sardor bilan umumiy chat. Agent bilan alohida gaplashish uchun uni bosing.</div>`);
+    if (ozgardi && pastda) ich.scrollTop = ich.scrollHeight; return;
   }
   if (tab === "jamoa") {
     const tart = [...H.agentlar].sort((a, b) => (b.holat === "ishlayapti") - (a.holat === "ishlayapti") || b.oxirgi - a.oxirgi);
