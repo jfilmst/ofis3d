@@ -220,7 +220,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "3.11";
+const VERSIYA = "3.12";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -545,9 +545,10 @@ async function apiPost(yol, d) {
 }
 async function snapshot() {
   if (!GIST || !KALIT) return null;
-  const r = await fetch(`https://api.github.com/gists/${GIST}`, { cache: "no-store" });
-  const j = await r.json();
-  const b64 = j.files["h.txt"].content.trim();
+  // raw manzil — api.github.com kabi soatiga 60 so'rov chegarasi YO'Q (ofis IP'si chegarani to'ldirib, "Ulanish yo'q" bo'lib qolardi)
+  const r = await fetch(`https://gist.githubusercontent.com/jfilmst/${GIST}/raw/h.txt?t=${Math.floor(Date.now() / 20000)}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("gist " + r.status);
+  const b64 = (await r.text()).trim();
   const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const kb = KALIT.replace(/-/g, "+").replace(/_/g, "/"); const k = Uint8Array.from(atob(kb + "=".repeat((4 - kb.length % 4) % 4)), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("raw", k, "AES-GCM", false, ["decrypt"]);
@@ -561,8 +562,8 @@ async function yangila() {
   } catch (e) {
     if (onlayn || !window._xatoAytildi) { window._xatoAytildi = 1; xatoYubor("API: " + e.message + " api=" + API); }
     onlayn = false;
-    if (Date.now() - snapVaqt > 60000 || !H) {
-      try { const s = await snapshot(); snapVaqt = Date.now(); if (s) { H = s; if (s.api && s.api !== API) { API = s.api; localStorage.setItem("ofis_api", API); try { H = await (await apiGet("/api/holat")).json(); onlayn = true; } catch (e2) {} } } } catch (e3) {}
+    if (Date.now() - snapVaqt > (H ? 60000 : 12000)) {
+      snapVaqt = Date.now(); try { const s = await snapshot(); if (s) { H = s; if (s.api && s.api !== API) { API = s.api; localStorage.setItem("ofis_api", API); try { H = await (await apiGet("/api/holat")).json(); onlayn = true; } catch (e2) {} } } } catch (e3) {}
     }
   }
   chizish(); ekstra();
