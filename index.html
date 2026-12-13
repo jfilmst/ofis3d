@@ -260,13 +260,37 @@ body.toliq.yozish #varaq{padding-bottom:calc(env(safe-area-inset-bottom) + 86px)
 .bugun{margin:0 14px 10px;padding:16px 18px;display:flex;gap:16px;align-items:center;cursor:pointer;background:var(--sand);color:#1A1F22;border-radius:30px;box-shadow:0 10px 24px rgba(156,123,82,.25)}
 .bugun p{flex:1;margin:0;font-weight:800;font-size:17px;letter-spacing:-.01em}.bugun p small{display:block;font-weight:600;font-size:12.5px;opacity:.7;margin-top:3px}
 .bugun .bring span{background:var(--sand);color:#1A1F22;font-size:15px;font-weight:800}
+
+/* v4.3 Mac boshqaruv — yangi uslub */
+#masof{background:#0E1418}#mTepa,#mPanel,#mPast,#mPast2,#mIlovalar{background:#0E1418!important}
+#mTepa b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+#mTepa button,#mYozQ button{background:#1C252B!important;border-radius:999px!important;padding:9px 14px!important;font:700 13px -apple-system,"Helvetica Neue",sans-serif!important}
+#mTepa button.on,#mTug.on{background:#E3C9A3!important;color:#1A1F22!important}
+#mPanel .mb{background:#1C252B!important;border:0!important;border-radius:22px!important;color:#E8EEF1!important;min-height:58px}
+#mPanel .mb.on{background:#E3C9A3!important;color:#1A1F22!important}
+#mPanel .mb.asos{background:#E3C9A3!important;color:#1A1F22!important}
+#mPanel .mb span{font-size:10.5px;font-weight:700}
+#mNuq{border-color:#E3C9A3}
+#masof.sud #mOyna{touch-action:none}#masof.sud #mImg{cursor:crosshair}
+#mIz{position:absolute;inset:0;pointer-events:none}
+#mTepa{gap:6px!important;flex-wrap:nowrap}#mTepa b{flex:none!important}#mHol{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10.5px!important}
+#mTepa button{padding:8px 11px!important;font-size:12.5px!important;flex:none;white-space:nowrap}
+
+/* v4.3: menyu ikonlari markazda, chiqib ketmaydi */
+#nav{height:74px!important;align-items:center!important}
+#nav button{height:74px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
+#nav button i{width:36px!important;height:36px!important;display:flex!important;align-items:center;justify-content:center;flex:none}
+#nav button i img{width:36px!important;height:36px!important;transform:none!important;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#nav button.on i img{transform:scale(1.1)!important}
+#nav button span{line-height:1.1;font-size:10.5px}
+#boshP{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)!important;overscroll-behavior:contain}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body class="bshr">
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v4.2</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v4.3</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -290,10 +314,10 @@ body.toliq.yozish #varaq{padding-bottom:calc(env(safe-area-inset-bottom) + 86px)
 </div>
 <div id="toast"></div>
 <div id="masof" style="display:none">
-  <div id="mTepa"><button id="mYop">✕</button><b>🖱 Mac ekrani</b><span id="mHol"></span><button id="mTug">Tugmalar</button><button id="mZum">1×</button></div>
+  <div id="mTepa"><button id="mYop">✕</button><b>Mac</b><span id="mHol"></span><button id="mSud" title="Bosib sudrash">✋ Sudrash</button><button id="mTug">Tugmalar</button><button id="mZum">1×</button></div>
   <div id="mOyna"><img id="mImg" draggable="false"><canvas id="mKes"></canvas><div id="mNuq"></div></div>
   <div id="mPanel">
-  <div id="mPast"><button data-k="esc" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Esc</span></button><button data-k="enter" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="m9 11-4 4 4 4"/></svg><span>Enter</span></button><button data-k="tab" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M14 8l4 4-4 4M21 6v12"/></svg><span>Tab</span></button><button data-k="cmd+s" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Saqlash</span></button><button data-k="cmd+z" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Ortga</span></button><button data-k="cmd+w" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 10 6 6M15 10l-6 6"/></svg><span>Yopish</span></button><button data-s="-5" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span>Yuqori</span></button><button data-s="5" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg><span>Past</span></button><button id="mOng" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6z"/><path d="M12 3v7h6"/></svg><span>O'ng tugma</span></button><button id="mKlav" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Yozish</span></button></div>
+  <div id="mPast"><button data-k="space" class="mb asos"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Play</span></button><button data-k="esc" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Esc</span></button><button data-k="enter" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="m9 11-4 4 4 4"/></svg><span>Enter</span></button><button data-k="tab" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M14 8l4 4-4 4M21 6v12"/></svg><span>Tab</span></button><button data-k="cmd+s" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Saqlash</span></button><button data-k="cmd+z" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Ortga</span></button><button data-k="cmd+w" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 10 6 6M15 10l-6 6"/></svg><span>Yopish</span></button><button data-s="-5" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span>Yuqori</span></button><button data-s="5" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg><span>Past</span></button><button id="mOng" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6z"/><path d="M12 3v7h6"/></svg><span>O'ng tugma</span></button><button id="mKlav" class="mb "><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Yozish</span></button></div>
   <div id="mPast2"><button data-k="ctrl+chap" class="mb k"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Oldingi stol</span></button><button data-k="ctrl+ong" class="mb k"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>Keyingi stol</span></button><button data-k="ctrl+tepa" class="mb k"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Hamma oyna</span></button><button data-k="cmd+tab" class="mb k"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg><span>Almashtir</span></button></div><div id="mIlovalar"><button data-i="ae" class="ap" style="background:linear-gradient(135deg,#2b0a57,#9b6bff)"><b>Ae</b><span>After Eff.</span></button><button data-i="pr" class="ap" style="background:linear-gradient(135deg,#1a0b4a,#7b8cff)"><b>Pr</b><span>Premiere</span></button><button data-i="finder" class="ap" style="background:linear-gradient(135deg,#1e88e5,#64b5f6)"><b>📁</b><span>Finder</span></button><button data-i="chrome" class="ap" style="background:linear-gradient(135deg,#1b5e20,#43a047)"><b>🌐</b><span>Chrome</span></button><button data-i="tg" class="ap" style="background:linear-gradient(135deg,#0277bd,#29b6f6)"><b>✈️</b><span>Telegram</span></button><button data-i="blender" class="ap" style="background:linear-gradient(135deg,#bf360c,#ff8a3d)"><b>🧊</b><span>Blender</span></button><button data-i="terminal" class="ap" style="background:linear-gradient(135deg,#111,#3a3a3a)"><b>>_</b><span>Terminal</span></button></div>
   <div id="mYozQ" style="display:none"><input id="mYozM" placeholder="Matn → Mac'ga yoziladi"><button id="mYozB">Yoz</button></div>
   </div>
@@ -318,13 +342,13 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "4.2";
+const VERSIYA = "4.3";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
 try { tg?.setHeaderColor("#EFE9DF"); tg?.setBackgroundColor("#EFE9DF"); tg?.disableVerticalSwipes?.(); if (tg) tg.isVerticalSwipesEnabled = false; } catch (e) {}
 // Telegram'ning pastga surib yopish imo-ishorasi 3D aylantirishni buzmasin
-document.addEventListener("touchmove", (e) => { if (!e.target.closest("#ichi, textarea, #nav, #mOyna, #mPanel")) e.preventDefault(); }, { passive: false });
+document.addEventListener("touchmove", (e) => { if (!e.target.closest("#ichi, textarea, #nav, #mOyna, #mPanel, #boshP")) e.preventDefault(); }, { passive: false });
 const INIT = tg?.initData || "";
 const HASH = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1).split("tgWebApp")[0]);
 // alohida ilova (PWA): havoladagi kalitlar shu qurilmada eslab qolinadi
@@ -1497,6 +1521,19 @@ async function pushYoq() {
 function kartaOchHtml(sarlavha, html, keyin) { document.body.classList.add("toliq"); kartaOch(() => html); document.getElementById("ptitle").innerHTML = `<span>${esc(sarlavha)}</span>`; keyin && setTimeout(keyin, 30); }
 navigator.serviceWorker?.addEventListener("message", (e) => { const u = e.data?.ochish || ""; const t = new URLSearchParams(u.split("?")[1] || "").get("t"); if (t) sahifa(t); });
 { const t0 = HASH.get("t"); if (t0 && ["tosiq", "chat", "mac", "loyiha", "reja", "kutubxona"].includes(t0)) setTimeout(() => sahifa(t0), 600); }
+
+// ===== v4.3: bosib sudrash (taymlayn, qatlam, slayder) =====
+let mSud = false, sudN = null, sudBosildi = 0;
+document.getElementById("mSud").onclick = (e) => { mSud = !mSud; e.currentTarget.classList.toggle("on", mSud); document.getElementById("masof").classList.toggle("sud", mSud); toast(mSud ? "Sudrash: barmoq bilan torting" : "Oddiy bosish"); };
+{ const im = document.getElementById("mImg");
+  const nuq = (e) => { const b = im.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)), Math.max(0, Math.min(1, (e.clientY - b.top) / b.height))]; };
+  im.addEventListener("pointerdown", (e) => { if (!mSud) return; e.preventDefault(); sudN = [nuq(e)]; im.setPointerCapture(e.pointerId); tg?.HapticFeedback?.impactOccurred("medium"); });
+  im.addEventListener("pointermove", (e) => { if (!mSud || !sudN) return; const p = nuq(e), q = sudN[sudN.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.004) sudN.push(p); });
+  im.addEventListener("pointerup", (e) => { if (!mSud || !sudN) return; const n = sudN; sudN = null; sudBosildi = Date.now();
+    if (n.length < 2) return; const k = Math.ceil(n.length / 50); const ix = n.filter((_, i) => i % k === 0); if (ix[ix.length - 1] !== n[n.length - 1]) ix.push(n[n.length - 1]);
+    mYubor("/api/sudra", { n: ix }); });
+  im.addEventListener("click", (e) => { if (mSud && Date.now() - sudBosildi < 400) e.stopImmediatePropagation(); }, true);
+}
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
