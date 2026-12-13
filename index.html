@@ -284,13 +284,30 @@ body.toliq.yozish #varaq{padding-bottom:calc(env(safe-area-inset-bottom) + 86px)
 #nav button.on i img{transform:scale(1.1)!important}
 #nav button span{line-height:1.1;font-size:10.5px}
 #boshP{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)!important;overscroll-behavior:contain}
+
+/* v4.4: oq kartalar yo'q — hammasi qora orolcha */
+.b4 button,.wl,.karta,.qator,.ktrk,#kQ,.kcat button,.bc,.tugma.ikki,.xabar.u,body.toliq #pyop,#pyop,#buyruq textarea{background:#0E1418!important;color:#F2F5F7!important;box-shadow:0 8px 20px rgba(14,20,24,.14)!important;border:0!important}
+.b4 button svg{stroke:#E3C9A3!important}
+.bc svg{stroke:#E3C9A3}.bc{color:#E3C9A3!important}
+body.toliq #pyop:before{border-color:#E3C9A3!important}
+.wl .r{border-color:#1F2A30!important}.wl h4,.wl .r span,.qator .t span,.ktrk .km small,.ktrk .kt{color:#8A99A2!important}
+.ktrk .kpl{background:#E3C9A3!important;color:#1A1F22!important}.ktrk.oyn{box-shadow:0 0 0 2px #E3C9A3!important}
+.kcat button.on{background:#E3C9A3!important;color:#1A1F22!important}
+#kQ::placeholder,#buyruq textarea::placeholder{color:#6F7E86}
+.karta b,.qator .t b{color:#F2F5F7}.karta div{color:inherit}
+.karta.qizil{background:#2A1512!important}
+.tag{background:#1C252B!important;color:#AEB9BF!important}.tag.ish{background:#16321F!important;color:#6FE39A!important}.tag.kut{background:#33260F!important;color:#F4C063!important}
+.tugma.ikki{box-shadow:inset 0 0 0 1.5px #33414A!important}
+.inp{background:#1C252B!important;color:#F2F5F7!important;border:0!important}
+.xabar.u small{color:#8A99A2!important}
+.tl{border-color:#1F2A30!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body class="bshr">
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v4.3</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v4.4</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -342,7 +359,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "4.3";
+const VERSIYA = "4.4";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -908,7 +925,7 @@ function varaqChiz() {
     ich.querySelectorAll("[data-a]").forEach((q) => (q.onclick = () => agentKarta(q.dataset.a)));
   } else if (tab === "loyiha") {
     const l = H.loyihalar || [];
-    yoz(ich, l.length ? l.map((x) => `<div class="qator" data-l="${esc(x.nom)}"><div class="av" style="background:${x.faol ? "#2fb36b" : "#9aa0a8"}">📁</div><div class="t"><b>${esc(qisqaLoy(x.nom))}</b><span>${H.agentlar.filter((a) => a.loyiha === x.nom && a.holat === "ishlayapti").map((a) => XODIM[a.id]).join(", ") || "hozir hech kim"} · ${vaqtOldin(x.oxirgi)}</span></div></div>`).join("") : `<div class="bosh">Faol loyiha yo'q</div>`);
+    yoz(ich, l.length ? l.map((x) => `<div class="qator" data-l="${esc(x.nom)}"><div class="av" style="background:${x.faol ? "#E3C9A3" : "#26323A"};color:${x.faol ? "#1A1F22" : "#8A99A2"};box-shadow:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.2h6.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></div><div class="t"><b>${esc(qisqaLoy(x.nom))}</b><span>${H.agentlar.filter((a) => a.loyiha === x.nom && a.holat === "ishlayapti").map((a) => XODIM[a.id]).join(", ") || "hozir hech kim"} · ${vaqtOldin(x.oxirgi)}</span></div></div>`).join("") : `<div class="bosh">Faol loyiha yo'q</div>`);
     ich.querySelectorAll("[data-l]").forEach((q) => (q.onclick = () => loyihaKarta(q.dataset.l)));
     if (!ich.querySelector("#yangiL")) { const b = document.createElement("button"); b.id = "yangiL"; b.className = "tugma"; b.style.cssText = "width:100%;margin-top:8px"; b.textContent = "＋ Yangi loyiha"; b.onclick = yangiLoyiha; ich.prepend(b); ich._h = null; }
   } else if (tab === "tosiq") {
