@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ikon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ofis"><meta name="theme-color" content="#1d2129">
+<meta name="apple-mobile-web-app-title" content="Ofis"><meta name="theme-color" content="#ECEEF0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Montaj fabrikasi</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -158,13 +158,87 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 #mTepa button{min-width:40px;min-height:36px}
 #mYozQ{display:flex;gap:6px;padding:0 8px 8px;background:#111}#mYozQ input{flex:1;border:0;border-radius:10px;padding:10px;font:15px inherit}
 #yuklash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-weight:600;z-index:3}
+
+/* ===== v4 "orolcha" dizayni ===== */
+:root{--bg:#ECEEF0;--card:#fff;--ink:#0E1418;--mut:#7C868C;--line:#E3E6E8;--sand:#E3C9A3;--isl:#0E1418;--imu:#8A99A2;--isl2:#1C252B}
+html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+#nav{left:12px!important;right:12px!important;top:auto!important;width:auto!important;bottom:calc(env(safe-area-inset-bottom) + 10px)!important;height:72px;border-radius:36px;background:var(--isl)!important;
+  padding:0 6px!important;gap:0!important;flex-direction:row!important;justify-content:space-around!important;box-shadow:0 14px 30px rgba(14,20,24,.28)!important;overflow:hidden;backdrop-filter:none}
+#nav button{flex:1 1 0!important;padding:2px 0!important;color:#7F8E97!important;font:600 10.5px -apple-system,"Helvetica Neue",sans-serif!important;gap:0!important}
+#nav button i{width:42px!important;height:42px!important;background:none!important;box-shadow:none!important;border-radius:0!important;transform:none!important}
+#nav button i img{width:42px;height:42px;object-fit:contain;transition:transform .28s cubic-bezier(.3,1.7,.5,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+#nav button .on-i{display:none}#nav button.on .on-i{display:block}#nav button.on .off-i{display:none}
+#nav button.on{color:var(--sand)!important}
+#nav button.on i img{transform:translateY(-3px) scale(1.12)}
+#nav button:active i img{transform:scale(.9)}
+#nav button span{margin-top:0!important}
+@media (min-width:820px){#nav{left:50%!important;right:auto!important;width:440px!important;transform:translateX(-50%)}#tepa{left:12px}#varaq{bottom:100px!important}}
+#varaq{background:#F4F5F6!important;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 92px);border-radius:30px;box-shadow:0 10px 40px rgba(14,20,24,.18)}
+body.toliq #varaq{top:calc(env(safe-area-inset-top) + 8px);height:auto}
+#phead{border-bottom:0;padding:16px 18px 8px}#phead b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+#pyop{background:#fff;border-radius:50%;width:36px;height:36px}
+.qator{border:0;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.karta{border:0;border-radius:24px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.tugma{border-radius:999px;background:var(--ink)}.tugma.ikki{background:#fff;box-shadow:inset 0 0 0 1.5px #E1E4E6}
+#buyruq{background:transparent;border-top:0;padding:8px 12px 12px}
+#buyruq textarea{background:#fff;border:0;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+#buyruq button{border-radius:50%;background:var(--ink);color:var(--sand)}
+.chip{background:var(--isl)!important;color:#F2F5F7!important;border:0!important;border-radius:999px!important}
+body.bshr #tepa,body.bshr #boshq,body.bshr #yorliqlar{display:none}
+#phead .pik{background:none!important;width:36px;height:36px;box-shadow:none}#phead .pik img{width:36px;height:36px}#phead .pik .off-i{display:none}#phead .pik .on-i{display:block}
+/* Bosh panel */
+#boshP{position:fixed;inset:0;z-index:5;background:linear-gradient(180deg,#F4F5F6,#ECEEF0);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 110px);display:none;color:var(--ink)}
+body.bshr #boshP{display:block}
+#boshP .hd{padding:6px 22px 14px;display:flex;justify-content:space-between;align-items:flex-end}
+#boshP .hd small{color:var(--mut);font-size:13px;font-weight:600}#boshP .hd b{display:block;font-size:31px;font-weight:800;letter-spacing:-.03em;margin-top:2px}
+.bc{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06);font-weight:800;border:0}
+.bc.d{background:var(--isl);color:var(--sand)}
+.isl{background:var(--isl);color:#F2F5F7;border-radius:30px;box-shadow:0 10px 24px rgba(14,20,24,.16),inset 0 1px 0 rgba(255,255,255,.06)}
+.bh{margin:0 14px 10px;padding:16px 18px;display:flex;gap:14px;align-items:center;cursor:pointer}
+.bh .th{width:54px;height:54px;border-radius:16px;background:linear-gradient(140deg,#E3C9A3,#9C7B52);flex:none;display:grid;place-items:center;font-size:24px}
+.bh p{flex:1;min-width:0;margin:0;font-weight:700;font-size:15.5px;letter-spacing:-.01em}.bh p small{display:block;color:var(--imu);font-weight:500;font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}.bring span{width:42px;height:42px;border-radius:50%;background:var(--isl);display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.bpb{height:5px;border-radius:3px;background:#2A353B;margin-top:9px;overflow:hidden}.bpb s{display:block;height:5px;background:var(--sand);border-radius:3px}
+.b2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px 10px}
+.bs{padding:14px 16px;cursor:pointer}.bs span{color:var(--imu);font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center}
+.bs b{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:6px;line-height:1}.bs b em{font-style:normal;color:var(--imu);font-size:15px;font-weight:600;letter-spacing:0}
+.dt{width:8px;height:8px;border-radius:50%;display:inline-block;background:#4CD07D}.dt.off{background:#8A99A2}.dt.red{background:#FF6A55}
+.bcap{color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:14px 24px 8px}
+.bp{margin:0 14px 8px;min-height:60px;border-radius:30px;padding:8px 8px 8px 12px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.bp p{flex:1;min-width:0;margin:0;font-weight:700;font-size:14px}.bp p small{display:block;color:var(--imu);font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800}
+.bab{height:42px;padding:0 16px;border-radius:21px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--sand);color:#1A1F22;flex:none;border:0}
+.bab.g{background:transparent;box-shadow:inset 0 0 0 1.5px #33414A;color:#F2F5F7}
+.bteam{display:flex;gap:10px;margin:0 14px;overflow-x:auto;padding:2px 2px 6px}.bteam::-webkit-scrollbar{display:none}
+.bav{flex:none;width:64px;text-align:center;font-size:11px;color:var(--mut);font-weight:600;cursor:pointer}
+.bav i{width:58px;height:58px;margin:0 auto 5px;border-radius:50%;background:var(--isl);color:#F2F5F7;display:grid;place-items:center;font-weight:700;font-style:normal;font-size:17px;position:relative;box-shadow:0 8px 18px rgba(14,20,24,.15)}
+.bav i:after{content:"";position:absolute;right:1px;bottom:1px;width:14px;height:14px;border-radius:50%;background:#B9C1C6;border:3px solid #ECEEF0}
+.bav.ish i:after{background:#4CD07D}.bav.kut i:after{background:#F4A93C}.bav.ish i{box-shadow:0 0 0 2.5px var(--sand),0 8px 18px rgba(14,20,24,.15)}
+.b4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 14px 0}
+.b4 button{height:76px;border-radius:26px;border:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 11.5px -apple-system,"Helvetica Neue",sans-serif;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.b4 button svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.b4 button:active,.bp:active,.bh:active,.bs:active{transform:scale(.97)}
+/* Kutubxona */
+#kQ{width:100%;height:48px;border-radius:24px;border:0;background:#fff;padding:0 18px;font:15px -apple-system,"Helvetica Neue",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.05);outline:none;margin:4px 0 10px}
+.kcat{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.kcat::-webkit-scrollbar{display:none}
+.kcat button{flex:none;padding:9px 15px;border-radius:20px;border:0;background:#fff;font:700 12.5px -apple-system,"Helvetica Neue",sans-serif;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.kcat button.on{background:var(--isl);color:var(--sand)}
+.ktrk{display:flex;align-items:center;gap:12px;min-height:64px;border-radius:32px;padding:8px 14px 8px 8px;margin-bottom:8px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
+.ktrk .kpl{width:48px;height:48px;border-radius:50%;background:var(--isl);color:#fff;display:grid;place-items:center;flex:none;font-size:15px}
+.ktrk .km{flex:1;min-width:0}.ktrk .km b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ktrk .km small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ktrk .kt{font:500 11px "SF Mono",Menlo,monospace;color:var(--mut);flex:none}
+.ktrk.oyn{background:var(--isl);color:#F2F5F7}.ktrk.oyn .kpl{background:var(--sand);color:#1A1F22}.ktrk.oyn .km small,.ktrk.oyn .kt{color:var(--imu)}
+.kinb{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:24px;background:var(--isl);color:#F2F5F7;margin-bottom:12px}
+.kinb p{flex:1;margin:0;font-weight:700;font-size:14px}.kinb p small{display:block;color:var(--imu);font-weight:500;font-size:12px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
-<body>
+<body class="bshr">
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v3.11</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v4.0</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -174,17 +248,13 @@ video.pl{width:100%;max-height:52vh;background:#000;border-radius:12px;margin-to
 </div>
 <div id="boshq"><button data-b="chap" title="Chapga">↺</button><button data-b="ong" title="O'ngga">↻</button><button data-b="yaqin" title="Yaqin">＋</button><button data-b="uzoq" title="Uzoq">－</button><button data-b="markaz" title="Markaz">⌂</button><button id="ktBtn" title="Kun/tun">☀️</button></div>
 <nav id="nav">
-  <button data-t="ofis" class="on"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg></i><span>Ofis</span></button>
-  <button data-t="terminal"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg></i><span>Terminal</span></button>
-  <button data-t="chat"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i><span>Chat</span></button>
-  <button data-t="jamoa"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.9c1.9.6 3.1 2.3 3.5 5.1"/></svg></i><span>Jamoa</span></button>
-  <button data-t="loyiha"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.2h6.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></i><span>Loyihalar</span></button>
-  <button data-t="post"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l15-6v14L3 13z"/><path d="M7 12.5V18a2 2 0 0 0 4 0v-4"/><path d="M21 9v6"/></svg></i><span>Post</span></button>
-  <button data-t="tosiq"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.2M12 17.2v.1"/></svg></i><span>To'siqlar</span></button>
-  <button data-t="reja"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2"/></svg></i><span>Reja</span></button>
-  <button data-t="tarix"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>Tarix</span></button>
-  <button data-t="mac"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg></i><span>Mac</span></button>
+  <button data-t="bosh" class="on"><i><img class="on-i" src="ikon/bosh_on.png" alt=""><img class="off-i" src="ikon/bosh_off.png" alt=""></i><span>Bosh</span></button>
+  <button data-t="loyiha"><i><img class="on-i" src="ikon/loyihalar_on.png" alt=""><img class="off-i" src="ikon/loyihalar_off.png" alt=""></i><span>Loyihalar</span></button>
+  <button data-t="kutubxona"><i><img class="on-i" src="ikon/kutubxona_on.png" alt=""><img class="off-i" src="ikon/kutubxona_off.png" alt=""></i><span>Kutubxona</span></button>
+  <button data-t="mac"><i><img class="on-i" src="ikon/mac_on.png" alt=""><img class="off-i" src="ikon/mac_off.png" alt=""></i><span>Mac</span></button>
+  <button data-t="ofis"><i><img class="on-i" src="ikon/ofis_on.png" alt=""><img class="off-i" src="ikon/ofis_off.png" alt=""></i><span>Ofis</span></button>
 </nav>
+<div id="boshP"></div>
 <div id="varaq" class="yigiq">
   <div id="phead"><b id="ptitle">Jamoa</b><button id="pyop" title="Yopish">✕</button></div>
   <div id="ichi"></div>
@@ -220,7 +290,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "3.12";
+const VERSIYA = "4.0";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -583,6 +653,7 @@ function ekstra() {
   mc.style.outline = sl.disk_gb != null && (sl.disk_gb < 25 || sl.issiq) ? "2px solid #e5484d" : "";
   for (const i in STOLY) { const d = STOLY[i]; const n = d.dataset.nom ? fiSoni(d.dataset.nom) : 0; const t = d.dataset.nom ? "📁 " + qisqaLoy(d.dataset.nom) : ""; const h = esc(t) + (n ? `<span class="kb">${n}</span>` : ""); if (d._h !== h) { d.innerHTML = h; d._h = h; } }
   if (["reja", "mac"].includes(tab) && !ochiqKarta) varaqChiz();
+  if (ASOSIY === "bosh") boshChiz();
 }
 document.getElementById("renderChip").onclick = () => agentKarta("motion-quruvchi");
 document.getElementById("rejaChip").onclick = () => { ochiqKarta = null; tabOch("reja"); };
@@ -660,6 +731,7 @@ const uygot = () => (faolGacha = performance.now() + 1500);
 ctl.addEventListener("change", uygot);
 function kadr(vaqt = 0) {
   requestAnimationFrame(kadr);
+  if (ASOSIY === "bosh" && varaq.classList.contains("yigiq")) return;
   const yuradi = Object.values(ODAM).some((o) => o.yol.length);
   const minOraliq = vaqt < faolGacha || yuradi || animAylan ? 0 : 1000 / 24;
   if (vaqt - oxirgiKadr < minOraliq) return;
@@ -734,12 +806,13 @@ requestAnimationFrame(kadr);
 // ---------- pastki varaq ----------
 let tab = "ofis"; let CHAT = []; let chatVaqt = 0;
 const varaq = document.getElementById("varaq");
-const NOMI = { post: "📣 Post va reels", terminal: "⌨️ Terminal — jonli", chat: "💬 Sardor bilan chat", jamoa: "👥 Jamoa", loyiha: "📁 Loyihalar", tosiq: "⚠️ To'siqlar", reja: "📅 Reja", tarix: "🕓 Bugungi tarix", mac: "🖥 Mac holati" };
-function navBelgi() { document.querySelectorAll("#nav button").forEach((x) => x.classList.toggle("on", x.dataset.t === tab));
+const NOMI = { post: "📣 Post va reels", terminal: "⌨️ Terminal — jonli", chat: "💬 Sardor bilan chat", jamoa: "👥 Jamoa", loyiha: "📁 Loyihalar", tosiq: "⚠️ To'siqlar", reja: "📅 Reja", tarix: "🕓 Bugungi tarix", mac: "🖥 Mac holati", kutubxona: "🎵 Kutubxona" };
+let ASOSIY = "bosh";
+function navBelgi() { const vt = ["loyiha", "kutubxona", "mac"].includes(tab) && !varaq.classList.contains("yigiq") ? tab : ASOSIY; document.querySelectorAll("#nav button").forEach((x) => x.classList.toggle("on", x.dataset.t === vt));
   const b = document.querySelector(`#nav button[data-t="${tab}"] i`); const t = document.getElementById("ptitle");
   t.innerHTML = (b ? `<i class="pik" style="background:${getComputedStyle(b).backgroundImage}">${b.innerHTML}</i>` : "") + `<span>${(NOMI[tab] || "").replace(/^\S+\s/, "")}</span>`; }
 function panelYop() { ochiqKarta = null; AGENT_CHAT = null; document.getElementById("bmatn").placeholder = "Sardorga yozing…"; tg?.BackButton?.hide();
-  tab = "ofis"; varaq.classList.add("yigiq"); document.body.classList.remove("ochiq"); navBelgi(); }
+  tab = "ofis"; varaq.classList.add("yigiq"); document.body.classList.remove("ochiq", "toliq"); navBelgi(); if (ASOSIY === "bosh") boshChiz(); }
 function panelOch() { varaq.classList.remove("yigiq"); document.body.classList.add("ochiq"); if (tab === "ofis") tab = "jamoa"; navBelgi(); }
 function tabOch(t) {
   if (t === "terminal" && onlayn) apiGet("/api/terminal").then((r) => r.json()).then((d) => { TERM = d.x; if (tab === "terminal") varaqChiz(); }).catch(() => {}); if (ochiqKarta) kartaYop(); tab = t; const ich = document.getElementById("ichi"); ich._h = null; panelOch(); varaqChiz(); ich.scrollTop = t === "chat" ? ich.scrollHeight : 0; }
@@ -750,10 +823,12 @@ function kartaYop() {
 }
 tg?.BackButton?.onClick(() => kartaYop());
 document.querySelectorAll("#nav button").forEach((b) => (b.onclick = () => {
-  const t = b.dataset.t; tg?.HapticFeedback?.selectionChanged();
-  if (t === "ofis" || (t === tab && !ochiqKarta && !varaq.classList.contains("yigiq"))) return panelYop();
-  tabOch(t);
+  const t = b.dataset.t; tg?.HapticFeedback?.impactOccurred("light");
+  if (t === "bosh" || t === "ofis") { ASOSIY = t; document.body.classList.toggle("bshr", t === "bosh"); uygot(); panelYop(); return; }
+  if (t === tab && !ochiqKarta && !varaq.classList.contains("yigiq")) return panelYop();
+  document.body.classList.add("toliq"); tabOch(t); if (t === "kutubxona") kutYukla();
 }));
+function sahifa(t) { document.body.classList.add("toliq"); tabOch(t); }
 function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 2200); }
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const tagH = (h) => `<span class="tag ${h === "ishlayapti" ? "ish" : h === "kutyapti" ? "kut" : ""}">${h === "ishlayapti" ? "ishlayapti" : h === "kutyapti" ? "kutyapti" : "bo'sh"}</span>`;
@@ -843,6 +918,8 @@ function varaqChiz() {
     ich.querySelectorAll("[data-qr]").forEach((b) => (b.onclick = () => qa(b.dataset.qr, "ruxsat")));
     ich.querySelectorAll("[data-qd]").forEach((b) => (b.onclick = () => qa(b.dataset.qd, "rad")));
     ich.querySelectorAll("[data-qo]").forEach((b) => (b.onclick = () => qa(b.dataset.qo, "ochir")));
+  } else if (tab === "kutubxona") {
+    kutChiz(ich);
   } else if (tab === "terminal") {
     if (!onlayn) { yoz(ich, `<div class="bosh">Terminal faqat Mac yoqiq bo'lganda</div>`); return; }
     const x = TERM || [];
@@ -1264,6 +1341,87 @@ document.getElementById("bmatn").addEventListener("keydown", (e) => { if (e.key 
 document.getElementById("byubor").onclick = () => buyruqYubor(document.getElementById("bmatn").value);
 document.getElementById("tosiqChip").onclick = () => { ochiqKarta = null; tabOch("tosiq"); };
 renderer.domElement.addEventListener("pointerdown", () => { if (innerWidth < 820 && !varaq.classList.contains("yigiq") && !ochiqKarta) panelYop(); });
+
+// ===== v4: Bosh panel =====
+const BIK = { chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', post: '<path d="M3 11l15-6v14L3 13z"/><path d="M7 12.5V18a2 2 0 0 0 4 0v-4"/>',
+  reja: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', tarix: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12.5 15H17"/>', jamoa: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M16 5.2a3 3 0 0 1 0 5.6"/>',
+  tosiq: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.2M12 17.2v.1"/>', yangi: '<path d="M12 5v14M5 12h14"/>' };
+const svgI = (k) => `<svg viewBox="0 0 24 24">${BIK[k]}</svg>`;
+function salom() { const h = soatToshkent(); return h < 5 ? "Xayrli tun" : h < 12 ? "Xayrli tong" : h < 18 ? "Xayrli kun" : "Xayrli kech"; }
+function boshChiz() {
+  const el = document.getElementById("boshP"); if (!el) return;
+  const dd = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tashkent" }));
+  const kun = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"][dd.getDay()] + ", " + dd.getDate() + "-" + ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"][dd.getMonth()];
+  let h = `<div class="hd"><div><small>${esc(kun)}</small><b>${salom()}</b></div><div style="display:flex;gap:8px"><button class="bc" data-bt="chat" title="Sardor">${svgI("chat").replace("<svg", '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"')}</button><div class="bc d">J</div></div></div>`;
+  if (!H) { el.innerHTML !== h && yoz(el, h + `<div class="isl bh"><div class="th">…</div><p>Ulanmoqda…<small>Mac bilan aloqa o'rnatilmoqda</small></p></div>`); return; }
+  const rn = H.render || {}, ag = H.agentlar || [], ish = ag.filter((a) => a.holat === "ishlayapti").sort((a, b) => b.oxirgi - a.oxirgi);
+  if (rn.faol) {
+    const f = rn.foiz ?? 0;
+    h += `<div class="isl bh" data-bt="mac"><div class="th" style="color:#1A1F22;font-size:20px">▶</div><p>${esc(rn.nom || "Render")}<small>render qilinmoqda${rn.boshlandi ? " · " + vaqtOldin(rn.boshlandi).replace(" oldin", "dan beri") : ""}</small><span class="bpb" style="display:block"><s style="width:${f}%"></s></span></p>
+      <div class="bring" style="background:conic-gradient(var(--sand) 0 ${f}%,#2A353B ${f}% 100%)"><span>${rn.foiz ?? "…"}%</span></div></div>`;
+  } else if (ish.length) {
+    const a = ish[0];
+    h += `<div class="isl bh" data-ag="${a.id}"><div class="th" style="font-weight:800;color:#1A1F22">${XODIM[a.id]?.[0] || "?"}</div><p>${esc(XODIM[a.id] || a.id)} · ${esc(qisqaLoy(a.loyiha) || ROL[a.id] || "")}<small>${esc(a.matn || "ishlayapti")}</small></p><div class="bring" style="background:conic-gradient(#4CD07D 0 100%)"><span>●</span></div></div>`;
+  } else {
+    h += `<div class="isl bh" data-bt="chat"><div class="th" style="color:#1A1F22;font-size:22px;font-weight:800">✓</div><p>Hammasi tinch<small>Hozir hech kim ishlamayapti · topshiriq berish uchun bosing</small></p></div>`;
+  }
+  const R = H.reja || {}, S = H.salomatlik || {};
+  h += `<div class="b2"><div class="isl bs" data-bt="reja"><span>Oylik reja</span><b>${R.reja ? R.bajarildi : "—"}<em>${R.reja ? "/" + R.reja : ""}</em></b></div>
+    <div class="isl bs" data-bt="mac"><span><i class="dt ${onlayn ? (S.issiq || (S.disk_gb ?? 99) < 25 ? "red" : "") : "off"}"></i>Mac ${onlayn ? "" : "· oflayn"}</span><b>${S.disk_gb ?? "—"}<em> GB</em></b></div></div>`;
+  const T = H.tosiqlar || [], fi = H.frameio?.jami || 0;
+  h += `<div class="bcap">To'siqlar · ${T.length}</div>`;
+  if (!T.length) h += `<div class="isl bp" data-bt="tosiq"><div class="bdot" style="background:rgba(76,208,125,.16);color:#4CD07D">✓</div><p>To'siq yo'q<small>Hamma jarayon o'z yo'lida</small></p></div>`;
+  T.slice(0, 3).forEach((x) => { h += `<div class="isl bp" data-bt="tosiq"><div class="bdot" style="background:rgba(255,106,85,.18);color:#FF6A55">!</div><p>${esc(x.jarayon)}<small>${esc((x.sarlavha || "") + " " + (x.matn || ""))}</small></p><button class="bab">Ko'rish</button></div>`; });
+  if (fi) h += `<div class="isl bp" data-bt="loyiha"><div class="bdot" style="background:rgba(244,169,60,.18);color:#F4A93C">✎</div><p>Frame.io izohlari · ${fi}<small>${esc(Object.entries(H.frameio.loyihalar || {}).map(([k, v]) => k + ": " + v).join(", "))}</small></p><button class="bab g">Ochish</button></div>`;
+  h += `<div class="bcap">Jamoa · ${ish.length} ishlayapti</div><div class="bteam">${[...ag].sort((a, b) => (b.holat === "ishlayapti") - (a.holat === "ishlayapti") || b.oxirgi - a.oxirgi).map((a) =>
+    `<div class="bav ${a.holat === "ishlayapti" ? "ish" : a.holat === "kutyapti" ? "kut" : ""}" data-ag="${a.id}"><i>${XODIM[a.id]?.[0] || "?"}</i>${esc(XODIM[a.id] || a.id)}</div>`).join("")}</div>`;
+  h += `<div class="bcap">Tezkor</div><div class="b4">${[["chat", "Chat"], ["post", "Post"], ["reja", "Reja"], ["tarix", "Tarix"], ["jamoa", "Jamoa"], ["tosiq", "To'siq"], ["terminal", "Terminal"], ["yangi", "Loyiha"]].map(([k, n]) => `<button data-bt="${k}">${svgI(k)}${n}</button>`).join("")}</div>`;
+  if (!yoz(el, h)) return;
+  el.querySelectorAll("[data-bt]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); tg?.HapticFeedback?.impactOccurred("light"); const k = b.dataset.bt; if (k === "yangi") { sahifa("loyiha"); setTimeout(yangiLoyiha, 50); } else sahifa(k); }));
+  el.querySelectorAll("[data-ag]").forEach((b) => (b.onclick = () => { tg?.HapticFeedback?.impactOccurred("light"); document.body.classList.add("toliq"); agentKarta(b.dataset.ag); }));
+}
+// ===== v4: Kutubxona =====
+const KUT = { q: "", b: "", x: null, soni: null, bugun: 0 }; let KAUD = null, KOYN = "";
+async function kutYukla() {
+  if (!onlayn) { KUT.x = KUT.x || []; return varaqYangi(); }
+  try { const d = await (await apiGet(`/api/kutubxona?q=${encodeURIComponent(KUT.q)}&b=${KUT.b}`)).json(); Object.assign(KUT, d); } catch (e) { KUT.x = []; }
+  if (tab === "kutubxona" && !ochiqKarta) kutRoy();
+}
+function kutChiz(ich) {
+  if (!ich.querySelector("#kQ")) {
+    ich._h = null; ich._oxirgi = null;
+    ich.innerHTML = `<input id="kQ" type="search" placeholder="whoosh, epik musiqa, glitch…" autocomplete="off"><div class="kcat">${[["", "Hammasi"], ["sfx", "SFX"], ["musiqa", "Musiqa"], ["shrift", "Shrift"]].map(([k, n]) => `<button data-kb="${k}" class="${KUT.b === k ? "on" : ""}">${n}</button>`).join("")}</div><div id="kRoy"></div>`;
+    const q = ich.querySelector("#kQ"); q.value = KUT.q; let tm = 0;
+    q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { KUT.q = q.value.trim(); kutYukla(); }, 300); };
+    ich.querySelectorAll("[data-kb]").forEach((b) => (b.onclick = () => { KUT.b = b.dataset.kb; ich.querySelectorAll("[data-kb]").forEach((x) => x.classList.toggle("on", x === b)); kutYukla(); }));
+    if (KUT.x === null) kutYukla();
+  }
+  kutRoy();
+}
+function kutRoy() {
+  const r = document.getElementById("kRoy"); if (!r) return;
+  const S = KUT.soni || {}, x = KUT.x;
+  const BN = { sfx: "SFX", music: "Musiqa", fonts: "Shrift" };
+  let h = `<div class="kinb"><div class="bdot" style="background:#1C252B;color:var(--sand)">♪</div><p>${KUT.bugun ? "Bugun tushganlar · " + KUT.bugun : "Kutubxona"}<small>${S.sfx ?? "…"} SFX · ${S.music ?? "…"} musiqa · ${S.fonts ?? "…"} shrift</small></p></div>`;
+  if (x === null) h += `<div class="bosh">Yuklanmoqda…</div>`;
+  else if (!x.length) h += `<div class="bosh">${onlayn ? "Topilmadi" : "Mac oflayn — kutubxona ochilmaydi"}</div>`;
+  else h += x.map((t) => { const nom = t.fayl.split("/").pop(), b = t.fayl.split("/")[0], oyn = KOYN === t.fayl;
+    return `<div class="ktrk ${oyn ? "oyn" : ""}" data-kf="${esc(t.fayl)}"><div class="kpl">${b === "fonts" ? "Aa" : oyn ? "❚❚" : "▶"}</div><div class="km"><b>${esc(nom)}</b><small>${esc(t.teglar)}</small></div><span class="kt">${esc(BN[b] || b)}${t.dav && t.dav !== "–" && t.dav !== "-" ? " · " + esc(t.dav) : ""}</span></div>`; }).join("");
+  if (r._h === h) return; r._h = h; r.innerHTML = h;
+  r.querySelectorAll("[data-kf]").forEach((d) => (d.onclick = () => kutOyna(d.dataset.kf)));
+}
+async function kutOyna(f) {
+  if (f.startsWith("fonts/")) return toast("Shrift: " + f.split("/").pop());
+  tg?.HapticFeedback?.impactOccurred("light");
+  if (KOYN === f && KAUD) { KAUD.pause(); KOYN = ""; return kutRoy(); }
+  if (!TOKEN) { try { TOKEN = (await (await apiGet("/api/token")).json()).t; } catch (e) { return toast("Mac bilan aloqa yo'q"); } }
+  if (KAUD) KAUD.pause();
+  KAUD = new Audio(`${API}/api/lib_fayl?t=${TOKEN}&f=${encodeURIComponent(f)}`); KOYN = f;
+  KAUD.onended = () => { KOYN = ""; kutRoy(); }; KAUD.onerror = () => { KOYN = ""; kutRoy(); toast("Ijro bo'lmadi"); };
+  KAUD.play().catch(() => {}); kutRoy();
+}
+boshChiz();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
