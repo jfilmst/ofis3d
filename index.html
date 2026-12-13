@@ -189,6 +189,7 @@ body.bshr #tepa,body.bshr #boshq,body.bshr #yorliqlar{display:none}
 #bMik.yoz{background:#FF6A55;color:#fff;animation:puls 1.2s infinite}
 .xabar.men{background:var(--isl)!important;color:#F2F5F7!important;border-radius:22px 22px 6px 22px!important;border:0!important}.xabar.men small{color:var(--imu)!important}
 .xabar.u{background:#fff!important;color:var(--ink)!important;border:0!important;border-radius:22px 22px 22px 6px!important;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+body.toliq [data-yop]{display:none!important}
 /* Bosh panel */
 #boshP{position:fixed;inset:0;z-index:5;background:linear-gradient(180deg,#F4F5F6,#ECEEF0);overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 110px);display:none;color:var(--ink)}
@@ -265,7 +266,7 @@ body.toliq.yozish #varaq{padding-bottom:calc(env(safe-area-inset-bottom) + 86px)
 <body class="bshr">
 <div id="sahna"></div>
 <div id="yorliqlar"></div>
-<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v4.1</small></div>
+<div id="yuklash">Ofis yuklanmoqda… <small style="opacity:.5">v4.2</small></div>
 <div id="tepa">
   <div class="chip" id="macChip"><span class="d"></span><span id="macMatn">…</span></div>
   <div class="chip" id="ishChip">👷 0 ishlayapti</div>
@@ -317,7 +318,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "4.1";
+const VERSIYA = "4.2";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -1392,7 +1393,7 @@ function boshChiz() {
   const el = document.getElementById("boshP"); if (!el) return;
   const dd = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tashkent" }));
   const kun = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"][dd.getDay()] + ", " + dd.getDate() + "-" + ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"][dd.getMonth()];
-  let h = `<div class="hd"><div><small>${esc(kun)}</small><b>${salom()}</b></div><div style="display:flex;gap:8px"><button class="bc d${yozuvchi ? " yoz" : ""}" id="bMik" title="Ovozli buyruq">${yozuvchi ? "■" : MIK_SVG}</button><button class="bc" data-bt="chat" title="Sardor">${svgI("chat").replace("<svg", '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"')}</button></div></div>`;
+  let h = `<div class="hd"><div><small>${esc(kun)}</small><b>${salom()}</b></div><div style="display:flex;gap:8px"><button class="bc d${yozuvchi ? " yoz" : ""}" id="bMik" title="Ovozli buyruq">${yozuvchi ? "■" : MIK_SVG}</button><button class="bc${PUSH_HOL ? " d" : ""}" id="bQon" title="Bildirishnomalar">${PUSH_HOL ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="#E3C9A3" stroke="#E3C9A3" stroke-width="1.6"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>'}</button><button class="bc" data-bt="chat" title="Sardor">${svgI("chat").replace("<svg", '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"')}</button></div></div>`;
   if (!H) { el.innerHTML !== h && yoz(el, h + `<div class="isl bh"><div class="th">…</div><p>Ulanmoqda…<small>Mac bilan aloqa o'rnatilmoqda</small></p></div>`); return; }
   { const K = kunlik(), f = Math.min(100, Math.round(K.bugunQ / Math.max(1, K.kerak) * 100));
     h += `<div class="bugun" data-bt="reja"><div class="bring" style="background:conic-gradient(#1A1F22 0 ${f}%,rgba(26,31,34,.15) ${f}% 100%)"><span>${K.bugunQ}/${K.kerak}</span></div>
@@ -1408,6 +1409,7 @@ function boshChiz() {
   } else {
     h += `<div class="isl bh" data-bt="chat"><div class="th" style="color:#1A1F22;font-size:22px;font-weight:800">✓</div><p>Hammasi tinch<small>Hozir hech kim ishlamayapti · topshiriq berish uchun bosing</small></p></div>`;
   }
+  if (!PUSH_HOL) h += `<div class="isl bp" id="bPushT"><div class="bdot" style="background:rgba(227,201,163,.18);color:var(--sand)">🔔</div><p>Bildirishnomalarni yoqing<small>Render tugasa, to'siq chiqsa, agent javob bersa — telefonga keladi</small></p><button class="bab">Yoqish</button></div>`;
   const R = H.reja || {}, S = H.salomatlik || {};
   h += `<div class="b2"><div class="isl bs" data-bt="reja"><span>Oylik reja</span><b>${R.reja ? R.bajarildi : "—"}<em>${R.reja ? "/" + R.reja : ""}</em></b></div>
     <div class="isl bs" data-bt="mac"><span><i class="dt ${onlayn ? (S.issiq || (S.disk_gb ?? 99) < 25 ? "red" : "") : "off"}"></i>Mac ${onlayn ? "" : "· oflayn"}</span><b>${S.disk_gb ?? "—"}<em> GB</em></b></div></div>`;
@@ -1421,6 +1423,8 @@ function boshChiz() {
   h += `<div class="bcap">Tezkor</div><div class="b4">${[["chat", "Chat"], ["post", "Post"], ["reja", "Reja"], ["tarix", "Tarix"], ["jamoa", "Jamoa"], ["tosiq", "To'siq"], ["terminal", "Terminal"], ["yangi", "Loyiha"]].map(([k, n]) => `<button data-bt="${k}">${svgI(k)}${n}</button>`).join("")}</div>`;
   if (!yoz(el, h)) return;
   el.querySelectorAll("[data-bt]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); tg?.HapticFeedback?.impactOccurred("light"); const k = b.dataset.bt; if (k === "yangi") { sahifa("loyiha"); setTimeout(yangiLoyiha, 50); } else sahifa(k); }));
+  const bq = document.getElementById("bQon"); if (bq) bq.onclick = (e) => { e.stopPropagation(); pushYoq(); };
+  const bpt = document.getElementById("bPushT"); if (bpt) bpt.onclick = (e) => { e.stopPropagation(); pushYoq(); };
   const bm = document.getElementById("bMik"); if (bm) bm.onclick = (e) => { e.stopPropagation(); document.getElementById("mik").click(); };
   el.querySelectorAll("[data-ag]").forEach((b) => (b.onclick = () => { tg?.HapticFeedback?.impactOccurred("light"); document.body.classList.add("toliq"); agentKarta(b.dataset.ag); }));
 }
@@ -1464,7 +1468,35 @@ async function kutOyna(f) {
   KAUD.onended = () => { KOYN = ""; kutRoy(); }; KAUD.onerror = () => { KOYN = ""; kutRoy(); toast("Ijro bo'lmadi"); };
   KAUD.play().catch(() => {}); kutRoy();
 }
-boshChiz();
+setTimeout(boshChiz, 0);
+
+// ===== v4.2: push bildirishnomalar =====
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let PUSH_HOL = localStorage.getItem("ofis_push") || "";   // "" | "yoqilgan"
+function pushMumkin() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+async function pushYoq() {
+  tg?.HapticFeedback?.impactOccurred("medium");
+  if (!pushMumkin() || (/iPhone|iPad/.test(navigator.userAgent) && !STANDALONE)) {
+    return kartaOchHtml("Bildirishnomalar", `<div class="ist"><div class="l">Bir martalik sozlash</div><div style="font-size:16px;font-weight:700;margin-top:8px;line-height:1.45">iPhone'da bildirishnoma faqat bosh ekrandagi ilovaga keladi:</div>
+      <div style="margin-top:12px;font-size:14px;line-height:1.7;color:#cfd8dd">1. Ilovani <b style="color:var(--sand)">Safari</b>'da oching (havola pastda)<br>2. Pastdagi <b style="color:var(--sand)">Ulashish ⬆︎</b> → <b style="color:var(--sand)">Bosh ekranga qo'shish</b><br>3. Bosh ekrandagi <b style="color:var(--sand)">Ofis</b> ikonini oching → Bosh'dagi 🔔 ni bosing</div></div>
+      <button class="tugma" style="width:100%;margin-top:4px" id="pushHav">Havolani nusxalash</button>`, () => { const b = document.getElementById("pushHav"); if (b) b.onclick = async () => { const u = `https://jfilmst.github.io/ofis3d/?g=${GIST}&k=${KALIT}&api=${encodeURIComponent(API)}`; try { await navigator.clipboard.writeText(u); toast("Nusxalandi — Safari'ga qo'ying"); } catch (e) { prompt("Havola:", u); } }; });
+  }
+  try {
+    const ruxsat = await Notification.requestPermission();
+    if (ruxsat !== "granted") return toast("Ruxsat berilmadi — Sozlamalar → Ofis → Bildirishnomalar");
+    const reg = await navigator.serviceWorker.ready;
+    const { k } = await (await apiGet("/api/push_kalit")).json();
+    const kb = Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - k.length % 4) % 4)), (c) => c.charCodeAt(0));
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kb });
+    const r = await apiPost("/api/push_obuna", { sub: sub.toJSON() });
+    if (r.ok) { PUSH_HOL = "yoqilgan"; localStorage.setItem("ofis_push", PUSH_HOL); toast("🔔 Bildirishnomalar yoqildi"); tg?.HapticFeedback?.notificationOccurred("success"); boshChiz(); }
+    else toast("Saqlanmadi");
+  } catch (e) { toast("Bo'lmadi: " + (e.message || e)); xatoYubor("push: " + e); }
+}
+function kartaOchHtml(sarlavha, html, keyin) { document.body.classList.add("toliq"); kartaOch(() => html); document.getElementById("ptitle").innerHTML = `<span>${esc(sarlavha)}</span>`; keyin && setTimeout(keyin, 30); }
+navigator.serviceWorker?.addEventListener("message", (e) => { const u = e.data?.ochish || ""; const t = new URLSearchParams(u.split("?")[1] || "").get("t"); if (t) sahifa(t); });
+{ const t0 = HASH.get("t"); if (t0 && ["tosiq", "chat", "mac", "loyiha", "reja", "kutubxona"].includes(t0)) setTimeout(() => sahifa(t0), 600); }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
