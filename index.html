@@ -57,6 +57,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:15px/1.35 -apple-system
 .pgrid img,.pgrid video,.pqosh{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#eee}
 .pqosh{border:2px dashed #cfc8bb;background:#faf8f3;font-size:26px;color:#8a8478;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .pqosh small{font-size:11px;margin-top:2px}
+#nav button[data-t="doska"] i{background:linear-gradient(145deg,#3b82f6,#0066FF)}
 #nav button[data-t="tarix"] i{background:linear-gradient(145deg,#94a3b8,#475569)}
 #nav button[data-t="mac"] i{background:linear-gradient(145deg,#60a5fa,#1e40af)}
 #nav button.on{background:#1d2129;color:#fff}
@@ -359,7 +360,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "4.4";
+const VERSIYA = "4.5";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -875,7 +876,7 @@ requestAnimationFrame(kadr);
 // ---------- pastki varaq ----------
 let tab = "ofis"; let CHAT = []; let chatVaqt = 0;
 const varaq = document.getElementById("varaq");
-const NOMI = { post: "📣 Post va reels", terminal: "⌨️ Terminal — jonli", chat: "💬 Sardor bilan chat", jamoa: "👥 Jamoa", loyiha: "📁 Loyihalar", tosiq: "⚠️ To'siqlar", reja: "📅 Reja", tarix: "🕓 Bugungi tarix", mac: "🖥 Mac holati", kutubxona: "🎵 Kutubxona" };
+const NOMI = { post: "📣 Post va reels", terminal: "⌨️ Terminal — jonli", chat: "💬 Sardor bilan chat", jamoa: "👥 Jamoa", loyiha: "📁 Loyihalar", tosiq: "⚠️ To'siqlar", reja: "📅 Reja", tarix: "🕓 Bugungi tarix", mac: "🖥 Mac holati", kutubxona: "🎵 Kutubxona", doska: "🧩 Zokirov doska" };
 let ASOSIY = "bosh";
 function navBelgi() { const vt = ["loyiha", "kutubxona", "mac"].includes(tab) && !varaq.classList.contains("yigiq") ? tab : ASOSIY; document.querySelectorAll("#nav button").forEach((x) => x.classList.toggle("on", x.dataset.t === vt));
   const b = document.querySelector(`#nav button[data-t="${tab}"] i`); const t = document.getElementById("ptitle");
@@ -912,10 +913,11 @@ function varaqChiz() {
   if (!H) { yoz(ich, `<div class="bosh">Ma'lumot yo'q</div>`); return; }
   if (ochiqKarta) { const yangi = `<button class="tugma ikki" data-yop style="margin:2px 0 4px;padding:8px 12px">← Orqaga</button>` + ochiqKarta(); if (yangi !== ich._oxirgi) { const st = ich.scrollTop; yoz(ich, yangi); ich._oxirgi = yangi; ich.scrollTop = st; bogla(); } return; }
   ich._oxirgi = null;
+  if (tab === "doska") { doskaChiz(ich); return; }
   if (tab === "chat") {
     const SC = CHAT.filter((x) => (x.agent || "sardor") === "sardor");
     const pastda = ich.scrollHeight - ich.scrollTop - ich.clientHeight < 80;   // o'qiyotgan bo'lsa pastga sakratmaymiz
-    const ozgardi = yoz(ich, SC.length ? SC.map((x) => `<div class="xabar ${x.kim === "ilova" ? "men" : "u"}">${esc(x.matn)}<small>${x.kim === "ilova" ? "siz" : "Sardor"} · ${new Date(x.t * 1000).toLocaleTimeString("uz", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") : `<div class="bosh">Sardor bilan umumiy chat. Agent bilan alohida gaplashish uchun uni bosing.</div>`);
+    const ozgardi = yoz(ich, SC.length ? SC.map((x) => `<div class="xabar ${x.kim === "ilova" ? "men" : "u"}">${esc(x.matn)}<small>${x.kim === "ilova" ? "siz" : x.kim === "tizim" ? "tizim" : "Sardor"} · ${new Date(x.t * 1000).toLocaleTimeString("uz", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") : `<div class="bosh">Sardor bilan umumiy chat. Agent bilan alohida gaplashish uchun uni bosing.</div>`);
     if (ozgardi && pastda) ich.scrollTop = ich.scrollHeight; return;
   }
   if (tab === "jamoa") {
@@ -1416,7 +1418,7 @@ document.getElementById("tosiqChip").onclick = () => { ochiqKarta = null; tabOch
 renderer.domElement.addEventListener("pointerdown", () => { if (innerWidth < 820 && !varaq.classList.contains("yigiq") && !ochiqKarta) panelYop(); });
 
 // ===== v4: Bosh panel =====
-const BIK = { chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', post: '<path d="M3 11l15-6v14L3 13z"/><path d="M7 12.5V18a2 2 0 0 0 4 0v-4"/>',
+const BIK = { doska: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/>', chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', post: '<path d="M3 11l15-6v14L3 13z"/><path d="M7 12.5V18a2 2 0 0 0 4 0v-4"/>',
   reja: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', tarix: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   terminal: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12.5 15H17"/>', jamoa: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M16 5.2a3 3 0 0 1 0 5.6"/>',
   tosiq: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.2M12 17.2v.1"/>', yangi: '<path d="M12 5v14M5 12h14"/>' };
@@ -1461,13 +1463,32 @@ function boshChiz() {
   if (fi) h += `<div class="isl bp" data-bt="loyiha"><div class="bdot" style="background:rgba(244,169,60,.18);color:#F4A93C">✎</div><p>Frame.io izohlari · ${fi}<small>${esc(Object.entries(H.frameio.loyihalar || {}).map(([k, v]) => k + ": " + v).join(", "))}</small></p><button class="bab g">Ochish</button></div>`;
   h += `<div class="bcap">Jamoa · ${ish.length} ishlayapti</div><div class="bteam">${[...ag].sort((a, b) => (b.holat === "ishlayapti") - (a.holat === "ishlayapti") || b.oxirgi - a.oxirgi).map((a) =>
     `<div class="bav ${a.holat === "ishlayapti" ? "ish" : a.holat === "kutyapti" ? "kut" : ""}" data-ag="${a.id}"><i>${XODIM[a.id]?.[0] || "?"}</i>${esc(XODIM[a.id] || a.id)}</div>`).join("")}</div>`;
-  h += `<div class="bcap">Tezkor</div><div class="b4">${[["chat", "Chat"], ["post", "Post"], ["reja", "Reja"], ["tarix", "Tarix"], ["jamoa", "Jamoa"], ["tosiq", "To'siq"], ["terminal", "Terminal"], ["yangi", "Loyiha"]].map(([k, n]) => `<button data-bt="${k}">${svgI(k)}${n}</button>`).join("")}</div>`;
+  h += `<div class="bcap">Tezkor</div><div class="b4">${[["chat", "Chat"], ["post", "Post"], ["reja", "Reja"], ["tarix", "Tarix"], ["jamoa", "Jamoa"], ["tosiq", "To'siq"], ["terminal", "Terminal"], ["doska", "Doska"], ["yangi", "Loyiha"]].map(([k, n]) => `<button data-bt="${k}">${svgI(k)}${n}</button>`).join("")}</div>`;
   if (!yoz(el, h)) return;
   el.querySelectorAll("[data-bt]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); tg?.HapticFeedback?.impactOccurred("light"); const k = b.dataset.bt; if (k === "yangi") { sahifa("loyiha"); setTimeout(yangiLoyiha, 50); } else sahifa(k); }));
   const bq = document.getElementById("bQon"); if (bq) bq.onclick = (e) => { e.stopPropagation(); pushYoq(); };
   const bpt = document.getElementById("bPushT"); if (bpt) bpt.onclick = (e) => { e.stopPropagation(); pushYoq(); };
   const bm = document.getElementById("bMik"); if (bm) bm.onclick = (e) => { e.stopPropagation(); document.getElementById("mik").click(); };
   el.querySelectorAll("[data-ag]").forEach((b) => (b.onclick = () => { tg?.HapticFeedback?.impactOccurred("light"); document.body.classList.add("toliq"); agentKarta(b.dataset.ag); }));
+}
+
+// ===== Zokirov doska (mindboard): qatlam qulfi + izoh serverda saqlanadi (tools/zokirov/zokirov.json) =====
+let DOSKA = null, DOSKA_YUK = false;
+function doskaChiz(ich) {
+  if (!DOSKA) {
+    if (!DOSKA_YUK && onlayn) { DOSKA_YUK = true; apiGet("/api/doska").then((r) => r.json()).then((d) => { DOSKA = d; }).catch(() => { DOSKA = { bolimlar: [] }; }).finally(() => { DOSKA_YUK = false; if (!TOKEN) apiGet("/api/token").then((r) => r.json()).then((d) => (TOKEN = d.t)).catch(() => {}).finally(() => { ich._h = null; varaqChiz(); }); else { ich._h = null; varaqChiz(); } }); }
+    yoz(ich, `<div class="bosh">${onlayn ? "Yuklanyapti…" : "Mac o'chiq"}</div>`); return;
+  }
+  const img = (n) => `${API}/api/doska_rasm?t=${TOKEN}&nom=${encodeURIComponent(n)}${SINOV ? "&sinov=" + SINOV : ""}`;
+  const h = `<div class="karta"><b>Zokirov mindboard</b><div style="font-size:12px;color:#8A99A2;margin-top:4px">✓ = qulflangan (agent tegmaydi, X108). Bo'sh = o'zgartiriladi. Izoh va ✓ avtomatik saqlanadi — zokirov_yangi.py shuni o'qiydi.</div></div>` +
+    DOSKA.bolimlar.map((b, bi) => `<div class="karta"><b>${esc(b.nom)}</b><div style="font-size:12px;color:#8A99A2;margin:4px 0">${esc(b.izoh)}</div>
+      <div style="display:flex;gap:6px;overflow-x:auto;margin:6px 0">${[...b.ref, ...b.bizning.map((x) => x.img)].map((n) => `<img src="${img(n)}" style="height:150px;border-radius:8px" loading="lazy">`).join("")}</div>
+      ${b.qatlamlar.map((q, qi) => `<label style="display:block;margin:4px 0"><input type="checkbox" data-d="${bi},${qi}" ${q.qulf ? "checked" : ""}> ${esc(q.nom)}</label>`).join("")}
+      <textarea data-i="${bi}" rows="2" placeholder="Izoh…" style="width:100%;margin-top:6px;border-radius:8px;padding:8px;box-sizing:border-box">${esc(b.izoh_matn || "")}</textarea></div>`).join("");
+  if (!yoz(ich, h)) return;
+  const sakla = async (bi) => { const b = DOSKA.bolimlar[bi]; const r = await apiPost("/api/doska", { bolimlar: [{ id: b.id, izoh_matn: b.izoh_matn, qatlamlar: b.qatlamlar }] }); toast(r.ok ? "✓ Saqlandi" : "Xato: " + (r.xato || "")); };
+  ich.querySelectorAll("[data-d]").forEach((c) => (c.onchange = () => { const [bi, qi] = c.dataset.d.split(",").map(Number); DOSKA.bolimlar[bi].qatlamlar[qi].qulf = c.checked; sakla(bi); }));
+  ich.querySelectorAll("[data-i]").forEach((t) => (t.onchange = () => { const bi = +t.dataset.i; DOSKA.bolimlar[bi].izoh_matn = t.value; sakla(bi); }));
 }
 // ===== v4: Kutubxona =====
 const KUT = { q: "", b: "", x: null, soni: null, bugun: 0 }; let KAUD = null, KOYN = "";
