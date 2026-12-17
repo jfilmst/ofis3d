@@ -360,7 +360,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "4.5";
+const VERSIYA = "4.6";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -965,10 +965,16 @@ function varaqChiz() {
     yoz(ich, `<div class="ist"><div class="l">${esc(K.oy)} · oylik reja</div><div class="n">${K.baj}<em> / ${K.reja} video</em></div><div class="pb"><i style="width:${f}%"></i></div>
       <div class="rw"><div>Bugun kerak<b>${K.kerak} ta</b></div><div>Bugun qilindi<b>${K.bugunQ} ta</b></div><div>Oy oxirigacha<b>${K.qk} kun</b></div></div></div>
       <div class="bugun" style="margin:0 0 10px"><p>${K.qoldiBugun ? `Bugun yana ${K.qoldiBugun} ta video qilish kerak` : "Bugungi reja bajarildi ✓"}<small>Oyda ${K.qoldiOy} ta qoldi — kuniga ${K.kerak} tadan</small></p></div>
+      <div class="wl"><h4>Oylik reja ro'yxati · ${(R.oylik || []).filter((x) => x.tugadi).length}/${(R.oylik || []).length}</h4>${(R.oylik || []).map((x, i) => `<div class="r"><i class="c" style="background:${x.tugadi ? "#E3F6EC" : "#EEF0F1"};color:${x.tugadi ? "#17824a" : "#9AA3A8"}">${x.tugadi ? "✓" : i + 1}</i><div style="flex:1;${x.tugadi ? "opacity:.55" : ""}">${esc(x.nom)}</div><button class="tugma ikki" data-ol="${i}" style="padding:7px 12px;font-size:12.5px;${x.tugadi ? "" : "background:#17824a;color:#fff"}">${x.tugadi ? "↩︎ Qaytar" : "✓ Tayyor"}</button></div>`).join("")}</div>
+      <div class="wl"><h4>Bugun ishlangan loyihalar${R.kun_royxat?.sana ? " · " + esc(R.kun_royxat.sana) : ""}</h4>${((R.kun_royxat || {}).royxat || []).map((x, i) => `<div class="r" data-kb="${i}" style="cursor:pointer"><i class="c" style="background:${x.tugadi ? "#E3F6EC" : "#EEF0F1"};color:${x.tugadi ? "#17824a" : "#9AA3A8"}">${x.tugadi ? "✓" : ""}</i>${esc(x.nom)}<span>${x.fayl || 0} fayl</span></div>`).join("") || '<div class="r" style="color:var(--mut)">Ro\'yxat har kuni 20:00 da chiqadi</div>'}
+        <button class="tugma ikki" id="kunYangila" style="margin-top:8px">↻ Ro'yxatni hozir yangilash</button></div>
       <div class="wl"><h4>Bugun qilinganlar · ${K.bugunQ}</h4>${(R.bugun || []).map((x) => `<div class="r"><i class="c" style="background:#E3F6EC;color:#17824a">✓</i>${esc(x)}</div>`).join("") || '<div class="r" style="color:var(--mut)">Hali yo\'q</div>'}</div>
       <div style="color:var(--mut);font-size:11.5px;margin:4px 6px 10px">${esc(R.manba || "")}${R.yangilandi ? " · " + esc(R.yangilandi) : ""}</div>
       <button class="tugma" style="width:100%" data-cmd="Bugun qilingan ishlarni yangila">Bugungi ishlarni yangilash</button>`);
     bogla();
+    ich.querySelectorAll("[data-kb]").forEach((el) => (el.onclick = async () => { const x = ((H.reja || {}).kun_royxat || {}).royxat?.[+el.dataset.kb]; if (!x) return; await apiPost("/api/kun_belgila", { nom: x.nom, tugadi: !x.tugadi }); toast(x.tugadi ? "Belgi olindi" : "✅ Oylik rejaga qo'shildi"); await yangila(); tabOch("reja"); }));
+    ich.querySelectorAll("[data-ol]").forEach((b) => (b.onclick = async () => { const x = (H.reja.oylik || [])[+b.dataset.ol]; await apiPost("/api/oylik_belgila", { i: +b.dataset.ol, tugadi: !x.tugadi }); toast(x.tugadi ? "Qaytarildi" : "✅ Tayyor deb belgilandi"); await yangila(); tabOch("reja"); }));
+    const ky = ich.querySelector("#kunYangila"); if (ky) ky.onclick = async () => { await apiPost("/api/kun_yangila", {}); toast("Yangilandi"); await yangila(); tabOch("reja"); };
   } else if (tab === "mac") {
     const S = H.salomatlik || {}, ap = S.ilovalar || {}, rn = H.render || {};
     const yukF = S.yadro ? Math.min(100, S.yuk / S.yadro * 100) : 0;
