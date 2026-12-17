@@ -360,7 +360,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "4.6";
+const VERSIYA = "4.7";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -679,9 +679,21 @@ async function apiGet(yol) {
   return r;
 }
 async function apiPost(yol, d) {
-  const u = API + yol + (SINOV ? "?sinov=" + SINOV : "");
-  const r = await fetch(u, { method: "POST", headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "X-Qurilma": QURILMA, "Content-Type": "application/json" }, body: JSON.stringify(d) });
-  return r.json();
+  // aloqa uzilsa (tunnel manzili almashdi, server qayta yoqildi) — manzilni yangilab, 4 martagacha qayta urinadi
+  let oxirgi = null;
+  for (let n = 0; n < 4; n++) {
+    try {
+      const u = API + yol + (SINOV ? "?sinov=" + SINOV : "");
+      const r = await fetch(u, { method: "POST", headers: { "X-Init": INIT, "X-Kalit": ILOVA_K, "X-Qurilma": QURILMA, "Content-Type": "application/json" }, body: JSON.stringify(d) });
+      return await r.json();
+    } catch (e) {
+      oxirgi = e;
+      await new Promise((ok) => setTimeout(ok, 1200 * (n + 1)));
+      try { const s = await snapshot(); if (s && s.api && s.api !== API) { API = s.api; localStorage.setItem("ofis_api", API); } } catch (e2) {}
+    }
+  }
+  xatoYubor("POST: " + (oxirgi && oxirgi.message) + " " + yol);
+  return { ok: false, xato: "aloqa" };
 }
 async function snapshot() {
   if (!GIST || !KALIT) return null;
