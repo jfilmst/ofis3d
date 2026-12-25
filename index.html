@@ -360,7 +360,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const VERSIYA = "4.7";
+const VERSIYA = "4.9";
 function xatoYubor(m) { try { const api = localStorage.getItem("ofis_api"); if (api) fetch(api + "/api/xato", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: VERSIYA, m: String(m).slice(0, 400), ua: navigator.userAgent.slice(0, 120), init: !!(window.Telegram?.WebApp?.initData) }) }); } catch (e) {} }
 addEventListener("error", (e) => xatoYubor("JS: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", (e) => xatoYubor("Promise: " + (e.reason?.message || e.reason)));
@@ -1083,6 +1083,8 @@ const TEZKOR = {
 let AGENT_CHAT = null;
 // ---------- Post va reels (Komila) + kontent-plan (Abdurahmon) ----------
 const POST_HOL = { qoralama: ["Qoralama", "#9aa0a8"], tayyor: ["Matn tayyor", "#3d7bff"], rejada: ["Rejada", "#8a64d6"], joylanmoqda: ["Joylanmoqda…", "#f5a524"], joylandi: ["Joylandi", "#2fb36b"], xato: ["Xato", "#e5484d"] };
+const plKalit = (p) => ["tg", "ig"].filter((k) => p.platforma.includes(k)).join(",");
+const plQolgan = (p) => ["tg", "ig"].filter((k) => p.platforma.includes(k) && !p.natija?.[k]?.ok);   // chiqqani qayta chiqmaydi
 const PL_NOM = { tg: "Telegram", ig: "Instagram" };
 let POST_T = null, POST_PREF = "";
 async function agentgaYubor(agent, matn) {
@@ -1096,7 +1098,8 @@ function postSinx() {
   if (s && JSON.stringify(s) !== JSON.stringify(POST_T._srv)) { const l = POST_T; POST_T = { ...s, _srv: s }; if (l._iflos) { POST_T.matn = l.matn; POST_T._iflos = true; } }
 }
 const mediaUrl = (p, f) => `${API}/api/post_media?t=${TOKEN}&id=${p.id}&nom=${encodeURIComponent(f.nom)}`;
-async function postId() { if (POST_T?.id) return; const r = await apiPost("/api/post", { platforma: ["tg"] }); POST_T = { ...r, _srv: r }; }
+const plBosh = () => (H?.ulangan?.ig ? ["tg", "ig"] : ["tg"]);   // yangi post: ulangan bo'lsa ikkalasiga birdan
+async function postId() { if (POST_T?.id) return; const r = await apiPost("/api/post", { platforma: plBosh() }); POST_T = { ...r, _srv: r }; }
 async function postSaqla() {
   if (!POST_T?.id) return; const r = await apiPost("/api/post", { id: POST_T.id, matn: POST_T.matn, platforma: POST_T.platforma, vaqt: POST_T.vaqt || 0 });
   if (r.id) POST_T = { ...r, _srv: r };
@@ -1110,14 +1113,14 @@ function postKarta(id) {
 }
 function postKartaH() {
   postSinx();
-  const p = POST_T || { fayllar: [], platforma: ["tg"], matn: "", holat: "qoralama" }, h = POST_HOL[p.holat] || [p.holat, "#999"], U = H.ulangan || {};
+  const p = POST_T || { fayllar: [], platforma: plBosh(), matn: "", holat: "qoralama" }, h = POST_HOL[p.holat] || [p.holat, "#999"], U = H.ulangan || {};
   const qulf = ["joylanmoqda", "joylandi"].includes(p.holat);
   const fl = p.fayllar.map((f) => f.tur === "video" ? `<video src="${mediaUrl(p, f)}#t=0.5" muted playsinline preload="metadata"></video>` : `<img src="${mediaUrl(p, f)}">`).join("");
   return `<div class="karta"><div style="display:flex;justify-content:space-between;align-items:center"><b>📣 ${p.id ? "Post " + p.id : "Yangi post"}</b><span class="tag" style="background:${h[1]};color:#fff">${h[0]}</span></div>
     <div class="pgrid">${fl}${qulf ? "" : `<button class="pqosh" id="pAlbom">＋<small>Albomdan</small></button>`}</div>
     <div id="pYuk" style="display:none;margin-top:8px;font-weight:600"></div><input type="file" id="pFayl" accept="image/*,video/*" multiple hidden>
     ${p.platforma.includes("ig") && (U.ig_akk || []).length > 1 ? `<div style="font-size:12.5px;margin-top:10px;color:var(--mut)">Instagram akkaunt:</div><div class="qatorlar" style="margin-top:4px">${U.ig_akk.map((a) => `<button class="chip ${(p.ig_akk || U.ig_akk[0].id) === a.id ? "on" : ""}" data-ia="${a.id}" ${qulf ? "disabled" : ""}>@${esc(a.username)}</button>`).join("")}</div>` : ""}
-    <div class="qatorlar" style="margin-top:10px">${["tg", "ig"].map((k) => `<button class="chip ${p.platforma.includes(k) ? "on" : ""}" data-pl="${k}" ${qulf ? "disabled" : ""}>${k === "tg" ? "✈️" : "📸"} ${PL_NOM[k]}${k === "ig" && !U.ig ? " · ulanmagan" : ""}</button>`).join("")}</div></div>
+    <div class="qatorlar" style="margin-top:10px">${["tg,ig", "tg", "ig"].map((k) => `<button class="chip ${plKalit(p) === k ? "on" : ""}" data-pl="${k}" ${qulf ? "disabled" : ""}>${{ "tg,ig": "🚀 Ikkalasiga", tg: "✈️ Telegram", ig: "📸 Instagram" }[k]}${p.natija?.[k]?.ok ? " ✅" : ""}${k === "ig" && !U.ig ? " · ulanmagan" : ""}</button>`).join("")}</div></div>
    <div class="karta"><b>✍️ Komilaga topshiriq</b><div style="color:var(--mut);font-size:12px">Qanday post kerak: mavzu, ohang, xeshteg, chaqiriq</div>
     <textarea class="inp" id="pBuyruq" rows="2" placeholder="Masalan: shu reels uchun qisqa, qiziqarli caption, oxirida obuna chaqirig'i"></textarea>
     <button class="tugma" id="pKomila" style="width:100%;margin-top:6px" ${qulf ? "disabled" : ""}>Komila yozsin</button>
@@ -1131,7 +1134,7 @@ function postKartaH() {
 }
 function postBogla() {
   const ich = document.getElementById("ichi"), m = ich.querySelector("#pMatn"); if (!m) return;
-  const p = POST_T || { fayllar: [], platforma: ["tg"], matn: "", vaqt: 0 }, sn = ich.querySelector("#pSoni");
+  const p = POST_T || { fayllar: [], platforma: plBosh(), matn: "", vaqt: 0 }, sn = ich.querySelector("#pSoni");
   const soni = () => { const n = m.value.length; sn.textContent = `${n} belgi` + (n > 1024 ? " · Telegram'da matn alohida xabar bo'lib chiqadi" : "") + (n > 2200 ? " · Instagram 2200 dan ortig'ini qirqadi" : ""); };
   if (document.activeElement !== m) m.value = p.matn || ""; soni();
   m.oninput = async () => { await postId(); POST_T.matn = m.value; POST_T._iflos = true; soni(); clearTimeout(m._t); m._t = setTimeout(postSaqla, 1200); };
@@ -1140,9 +1143,9 @@ function postBogla() {
   if (document.activeElement !== v) v.value = p.vaqt ? new Date(p.vaqt * 1000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
   v.onchange = async () => { await postId(); POST_T.vaqt = v.value ? Math.floor(new Date(v.value).getTime() / 1000) : 0; await postSaqla(); };
   ich.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = async () => {
-    await postId(); const k = b.dataset.pl, st = new Set(POST_T.platforma); st.has(k) ? st.delete(k) : st.add(k);
-    if (!st.size) return toast("Kamida bitta platforma"); if (k === "ig" && st.has("ig") && !H.ulangan?.ig) toast("Instagram hali ulanmagan — Post bo'limida «Ulash»");
-    POST_T.platforma = [...st]; await postSaqla(); varaqYangi();
+    await postId(); const st = b.dataset.pl.split(",");   // bitta tanlov: ikkalasiga / Telegram / Instagram
+    if (st.includes("ig") && !H.ulangan?.ig) toast("Instagram hali ulanmagan — Post bo'limida «Ulash»");
+    POST_T.platforma = st; await postSaqla(); varaqYangi();
   }));
   ich.querySelectorAll("[data-ia]").forEach((b) => (b.onclick = async () => { await postId(); const r = await apiPost("/api/post", { id: POST_T.id, ig_akk: b.dataset.ia }); if (r.id) { POST_T = { ...r, _srv: r, matn: POST_T._iflos ? POST_T.matn : r.matn, _iflos: POST_T._iflos }; varaqYangi(); } }));
   const fi = ich.querySelector("#pFayl"), al = ich.querySelector("#pAlbom"); if (al) al.onclick = () => fi.click();
@@ -1167,11 +1170,13 @@ function postBogla() {
   const jb = ich.querySelector("#pJoyla"); if (jb) jb.onclick = async () => {
     await postId(); if (POST_T._iflos) await postSaqla();
     if (!POST_T.matn?.trim() && !POST_T.fayllar.length) return toast("Post bo'sh");
+    if (!POST_T.fayllar.length && POST_T.platforma.length > 1) { POST_T.platforma = ["tg"]; await postSaqla(); varaqYangi(); return toast("Faqat matn — Instagram rasm/video so'raydi. Telegram'ga qoldirdim, yana «Joylash»ni bosing"); }
     if (POST_T.platforma.includes("ig") && !H.ulangan?.ig) return toast("Instagram ulanmagan — uni o'chiring yoki ulang");
+    if (!plQolgan(POST_T).length) return toast("Bu yerga allaqachon chiqqan");
     const kelajak = POST_T.vaqt > Date.now() / 1000 + 60;
     if (!jb.dataset.tasdiq) {
       jb.dataset.tasdiq = 1; jb.classList.add("qizil"); tg?.HapticFeedback?.impactOccurred("medium");
-      jb.textContent = kelajak ? `🕒 Ha, ${new Date(POST_T.vaqt * 1000).toLocaleString("uz", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} da joylansin` : `✅ Ha, hozir joylash: ${POST_T.platforma.map((k) => PL_NOM[k]).join(" + ")}`;
+      jb.textContent = kelajak ? `🕒 Ha, ${new Date(POST_T.vaqt * 1000).toLocaleString("uz", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} da joylansin` : `✅ Ha, hozir joylash: ${plQolgan(POST_T).map((k) => PL_NOM[k]).join(" + ")}`;
       setTimeout(() => { if (jb.isConnected) { delete jb.dataset.tasdiq; jb.classList.remove("qizil"); jb.textContent = "📣 Joylash"; } }, 6000); return;
     }
     jb.disabled = true; const r = await apiPost("/api/post_joyla", { id: POST_T.id });
